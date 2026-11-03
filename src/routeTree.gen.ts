@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated/agenda'
+import { Route as AuthenticatedBeheerRouteImport } from './routes/_authenticated/beheer'
 import { Route as AuthenticatedBerichtenRouteImport } from './routes/_authenticated/berichten'
 import { Route as AuthenticatedProfielRouteImport } from './routes/_authenticated/profiel'
 
@@ -35,6 +36,11 @@ const AuthenticatedAgendaRoute = AuthenticatedAgendaRouteImport.update({
   path: '/agenda',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBeheerRoute = AuthenticatedBeheerRouteImport.update({
+  id: '/beheer',
+  path: '/beheer',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedBerichtenRoute = AuthenticatedBerichtenRouteImport.update({
   id: '/berichten',
   path: '/berichten',
@@ -50,6 +56,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/agenda': typeof AuthenticatedAgendaRoute
+  '/beheer': typeof AuthenticatedBeheerRoute
   '/berichten': typeof AuthenticatedBerichtenRoute
   '/profiel': typeof AuthenticatedProfielRoute
 }
@@ -57,6 +64,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/agenda': typeof AuthenticatedAgendaRoute
+  '/beheer': typeof AuthenticatedBeheerRoute
   '/berichten': typeof AuthenticatedBerichtenRoute
   '/profiel': typeof AuthenticatedProfielRoute
 }
@@ -66,20 +74,22 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
+  '/_authenticated/beheer': typeof AuthenticatedBeheerRoute
   '/_authenticated/berichten': typeof AuthenticatedBerichtenRoute
   '/_authenticated/profiel': typeof AuthenticatedProfielRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/agenda' | '/berichten' | '/profiel'
+  fullPaths: '/' | '/auth' | '/agenda' | '/beheer' | '/berichten' | '/profiel'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/agenda' | '/berichten' | '/profiel'
+  to: '/' | '/auth' | '/agenda' | '/beheer' | '/berichten' | '/profiel'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/agenda'
+    | '/_authenticated/beheer'
     | '/_authenticated/berichten'
     | '/_authenticated/profiel'
   fileRoutesById: FileRoutesById
@@ -120,6 +130,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAgendaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/beheer': {
+      id: '/_authenticated/beheer'
+      path: '/beheer'
+      fullPath: '/beheer'
+      preLoaderRoute: typeof AuthenticatedBeheerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/berichten': {
       id: '/_authenticated/berichten'
       path: '/berichten'
@@ -139,12 +156,14 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAgendaRoute: typeof AuthenticatedAgendaRoute
+  AuthenticatedBeheerRoute: typeof AuthenticatedBeheerRoute
   AuthenticatedBerichtenRoute: typeof AuthenticatedBerichtenRoute
   AuthenticatedProfielRoute: typeof AuthenticatedProfielRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAgendaRoute: AuthenticatedAgendaRoute,
+  AuthenticatedBeheerRoute: AuthenticatedBeheerRoute,
   AuthenticatedBerichtenRoute: AuthenticatedBerichtenRoute,
   AuthenticatedProfielRoute: AuthenticatedProfielRoute,
 }
