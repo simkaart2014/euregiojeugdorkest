@@ -6,8 +6,8 @@ import { MemberGate } from "@/components/MemberGate";
 import { LocationBlock } from "@/components/LocationBlock";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useT, type TKey } from "@/lib/i18n";
-import { fmtDate, fmtDay, fmtTime } from "@/lib/format";
+import { useT } from "@/lib/i18n";
+import { fmtDate, fmtDay, fmtTime, kindKey } from "@/lib/format";
 import { absenceMailto } from "@/lib/links";
 
 export const Route = createFileRoute("/_authenticated/agenda")({
@@ -26,7 +26,6 @@ export const Route = createFileRoute("/_authenticated/agenda")({
   ),
 });
 
-export const kindKey = (k: string): TKey => (k === "concert" ? "concert" : k === "repetitie" ? "rehearsal" : "other");
 
 function Agenda() {
   const { t, lang } = useT();

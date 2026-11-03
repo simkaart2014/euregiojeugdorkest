@@ -20,3 +20,6 @@ export const toLocalInput = (iso?: string | null) => {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
+
+export const kindKey = (k: string) =>
+  (k === "concert" ? "concert" : k === "repetitie" ? "rehearsal" : "other") as "concert" | "rehearsal" | "other";
