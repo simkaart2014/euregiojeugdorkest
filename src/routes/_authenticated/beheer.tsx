@@ -85,7 +85,7 @@ function Activities() {
     const { error } = edit.id
       ? await supabase.from("activities").update(row).eq("id", edit.id)
       : await supabase.from("activities").insert(row);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(t("saved"));
     setEdit(null);
     qc.invalidateQueries({ queryKey: ["activities"] });
@@ -164,7 +164,7 @@ function Messages() {
     const { error } = edit.id
       ? await supabase.from("announcements").update(row).eq("id", edit.id)
       : await supabase.from("announcements").insert(row);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(t("saved"));
     setEdit(null);
     qc.invalidateQueries({ queryKey: ["announcements"] });
@@ -224,7 +224,7 @@ function Access() {
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
     const { error } = await supabase.from("allowed_emails").insert({ email: email.trim().toLowerCase(), note: note || null });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setEmail("");
     setNote("");
     qc.invalidateQueries({ queryKey: ["allowed"] });

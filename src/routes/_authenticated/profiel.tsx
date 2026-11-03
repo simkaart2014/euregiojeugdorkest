@@ -55,17 +55,17 @@ function Profiel() {
     const payload = {
       id: uid,
       email: me?.user?.email ?? null,
-      full_name: form.full_name || null,
-      phone: form.phone || null,
-      instrument: form.instrument || null,
-      address: form.address || null,
-      birth_date: form.birth_date || null,
-      emergency_contact: form.emergency_contact || null,
-      notes: form.notes || null,
+      full_name: form["full_name"] || null,
+      phone: form["phone"] || null,
+      instrument: form["instrument"] || null,
+      address: form["address"] || null,
+      birth_date: form["birth_date"] || null,
+      emergency_contact: form["emergency_contact"] || null,
+      notes: form["notes"] || null,
       updated_at: new Date().toISOString(),
     };
     const { error } = await supabase.from("profiles").upsert(payload);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(t("saved"));
     qc.invalidateQueries({ queryKey: ["profile"] });
   };
@@ -83,7 +83,7 @@ function Profiel() {
         ))}
         <div className="space-y-1.5">
           <Label htmlFor="notes">{t("notes")}</Label>
-          <Textarea id="notes" value={form.notes ?? ""} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+          <Textarea id="notes" value={form["notes"] ?? ""} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
         </div>
         <Button type="submit">{t("save")}</Button>
       </form>
