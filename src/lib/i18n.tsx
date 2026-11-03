@@ -4,7 +4,7 @@ export type Lang = "nl" | "en";
 
 const dict = {
   nl: {
-    tagline: "Jonge muzikanten uit de Euregio, samen op het podium.",
+    tagline: "Grensoverstijgend muzikaal talent.",
     membersArea: "Ledengedeelte",
     login: "Inloggen",
     logout: "Uitloggen",
@@ -16,7 +16,7 @@ const dict = {
     heroSub: "Agenda, berichten en afmelden — alles op één plek voor onze leden.",
     aboutTitle: "Over het orkest",
     aboutText:
-      "Het Euregio Jeugd Orkest brengt jonge muzikanten uit Nederland, België en Duitsland samen. We repeteren wekelijks en geven concerten door de hele regio.",
+      "Het Euregio Jeugdorkest bestaat sinds 1985 en telt ruim negentig jonge musici. Het orkest brengt talentvolle jongeren van 14 tot 25 jaar uit Vlaamse en Nederlandse muziekscholen en conservatoria samen in een symfonieorkest.",
     feat1: "Altijd de actuele agenda",
     feat2: "Afmelden met één klik",
     feat3: "Berichten van de orkestmanager",
@@ -75,7 +75,7 @@ const dict = {
     mailBody: "Beste orkestmanager,\n\nIk meld mij af voor:\n{activity}\n\nReden van afwezigheid:\n\n\nMet vriendelijke groet,\n",
   },
   en: {
-    tagline: "Young musicians from the Euregio, together on stage.",
+    tagline: "Cross-border musical talent.",
     membersArea: "Members area",
     login: "Log in",
     logout: "Log out",
@@ -87,7 +87,7 @@ const dict = {
     heroSub: "Calendar, messages and sign-off — all in one place for our members.",
     aboutTitle: "About the orchestra",
     aboutText:
-      "The Euregio Youth Orchestra brings together young musicians from the Netherlands, Belgium and Germany. We rehearse weekly and perform throughout the region.",
+      "The Euregio Youth Orchestra was founded in 1985 and has over ninety young musicians. It brings together talented young people aged 14 to 25 from Flemish and Dutch music schools and conservatories in a symphony orchestra.",
     feat1: "Always the latest calendar",
     feat2: "Sign off in one click",
     feat3: "Messages from the orchestra manager",
