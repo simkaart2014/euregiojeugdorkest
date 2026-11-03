@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Rules
+- Membership = email in `allowed_emails` (checked by `is_member` SQL fn); admin via `user_roles`, auto-granted to the manager email by signup trigger. Why: manager controls access by email only.
+- UI strings live in `src/lib/i18n.tsx` (nl/en). Why: bilingual site from one dictionary.
