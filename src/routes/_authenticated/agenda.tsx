@@ -1,0 +1,86 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Clock, MailX } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { MemberGate } from "@/components/MemberGate";
+import { LocationBlock } from "@/components/LocationBlock";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useT, type TKey } from "@/lib/i18n";
+import { fmtDate, fmtDay, fmtTime } from "@/lib/format";
+import { absenceMailto } from "@/lib/links";
+
+export const Route = createFileRoute("/_authenticated/agenda")({
+  head: () => ({
+    meta: [
+      { title: "Agenda — Euregio Jeugd Orkest" },
+      { name: "description", content: "Repetities, concerten en activiteiten van het orkest." },
+      { property: "og:title", content: "Agenda — Euregio Jeugd Orkest" },
+      { property: "og:description", content: "Repetities, concerten en activiteiten." },
+    ],
+  }),
+  component: () => (
+    <MemberGate>
+      <Agenda />
+    </MemberGate>
+  ),
+});
+
+export const kindKey = (k: string): TKey => (k === "concert" ? "concert" : k === "repetitie" ? "rehearsal" : "other");
+
+function Agenda() {
+  const { t, lang } = useT();
+  const { data = [] } = useQuery({
+    queryKey: ["activities"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("activities").select("*").order("starts_at");
+      if (error) throw error;
+      return data;
+    },
+  });
+  const now = Date.now();
+  const upcoming = data.filter((a) => new Date(a.ends_at ?? a.starts_at).getTime() >= now);
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-10">
+      <h1 className="text-3xl font-semibold">{t("upcoming")}</h1>
+      {upcoming.length === 0 && <p className="mt-6 text-muted-foreground">{t("noActivities")}</p>}
+      <ul className="mt-6 space-y-4">
+        {upcoming.map((a) => {
+          const d = fmtDay(a.starts_at, lang);
+          const when = `${fmtDate(a.starts_at, lang)} ${fmtTime(a.starts_at, lang)}`;
+          const body = t("mailBody").replace("{activity}", `${a.title} — ${when}${a.location_name ? ` — ${a.location_name}` : ""}`);
+          return (
+            <li key={a.id} className="flex gap-4 rounded-2xl border bg-card p-4 shadow-card">
+              <div className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-primary py-2 text-primary-foreground">
+                <span className="font-display text-2xl font-semibold leading-none">{d.day}</span>
+                <span className="text-xs uppercase">{d.month}</span>
+              </div>
+              <div className="min-w-0 flex-1 space-y-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-lg font-semibold">{a.title}</h2>
+                    <Badge variant={a.kind === "concert" ? "default" : "secondary"}>{t(kindKey(a.kind))}</Badge>
+                  </div>
+                  <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <Clock className="h-4 w-4" />
+                    <span className="capitalize">{fmtDate(a.starts_at, lang)}</span> · {fmtTime(a.starts_at, lang)}
+                    {a.ends_at && ` – ${fmtTime(a.ends_at, lang)}`}
+                  </p>
+                  {a.description && <p className="mt-2 text-sm">{a.description}</p>}
+                </div>
+                <LocationBlock name={a.location_name} address={a.location_address} />
+                <Button variant="destructive" size="sm" asChild>
+                  <a href={absenceMailto(`${t("mailSubject")}: ${a.title} (${when})`, body)}>
+                    <MailX className="h-4 w-4" />
+                    {t("unsubscribe")}
+                  </a>
+                </Button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
