@@ -3,11 +3,13 @@ import { useT } from "@/lib/i18n";
 import { useMember } from "@/hooks/use-member";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { useLogo } from "@/hooks/use-logo";
 
 export function SiteHeader() {
   const { t, lang, setLang } = useT();
   const { data } = useMember();
   const navigate = useNavigate();
+  const logo = useLogo();
   const navCls = "text-sm font-medium text-muted-foreground hover:text-primary transition-colors";
   const active = { className: "text-sm font-semibold text-primary" };
 
@@ -15,11 +17,9 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
         <Link to="/" className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-primary font-display text-lg font-bold text-primary-foreground">
-            E
-          </span>
-          <span className="font-display text-lg font-semibold leading-tight">
-            Euregio <span className="text-primary">Jeugd Orkest</span>
+          <img src={logo} alt="" className="h-10 w-10 object-contain" />
+          <span className="font-display text-base uppercase leading-none tracking-wide">
+            Euregio <span className="text-primary">Jeugd</span> <span className="text-brand-orange">Orkest</span>
           </span>
         </Link>
         <nav className="order-3 flex w-full gap-5 overflow-x-auto sm:order-none sm:w-auto">
