@@ -27,7 +27,6 @@ function Index() {
   return (
     <>
       <section className="relative overflow-hidden bg-hero text-primary-foreground">
-        <div className="absolute inset-0 staff-lines opacity-60" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-24">
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] opacity-80">Sinds 1985 · NL · BE</p>
