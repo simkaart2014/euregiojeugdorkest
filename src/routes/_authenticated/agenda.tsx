@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { useT } from "@/lib/i18n";
 import { fmtDate, fmtDay, fmtTime, kindKey } from "@/lib/format";
 import { absenceMailto } from "@/lib/links";
+import { AddToCalendar } from "@/components/AddToCalendar";
+import { SyncCalendar } from "@/components/SyncCalendar";
 
 export const Route = createFileRoute("/_authenticated/agenda")({
   head: () => ({
@@ -43,6 +45,7 @@ function Agenda() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-3xl font-semibold">{t("upcoming")}</h1>
+      <SyncCalendar />
       {upcoming.length === 0 && <p className="mt-6 text-muted-foreground">{t("noActivities")}</p>}
       <ul className="mt-6 space-y-4">
         {upcoming.map((a) => {
@@ -69,12 +72,15 @@ function Agenda() {
                   {a.description && <p className="mt-2 text-sm">{a.description}</p>}
                 </div>
                 <LocationBlock name={a.location_name} address={a.location_address} />
+                <div className="flex flex-wrap gap-2">
+                <AddToCalendar event={a} />
                 <Button variant="destructive" size="sm" asChild>
                   <a href={absenceMailto(`${t("mailSubject")}: ${a.title} (${when})`, body)}>
                     <MailX className="h-4 w-4" />
                     {t("unsubscribe")}
                   </a>
                 </Button>
+                </div>
               </div>
             </li>
           );

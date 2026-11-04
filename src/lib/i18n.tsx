@@ -4,6 +4,15 @@ export type Lang = "nl" | "en";
 
 const dict = {
   nl: {
+    addToCalendar: "Toevoegen aan mijn agenda",
+    syncTitle: "Volledige orkestagenda synchroniseren",
+    syncText: "Abonneer je één keer: nieuwe activiteiten en wijzigingen in datum, tijd of locatie verschijnen dan vanzelf in je eigen agenda.",
+    copyLink: "Link kopiëren",
+    copied: "Link gekopieerd",
+    branding: "Huisstijl",
+    logoHelp: "Upload een nieuw logo (PNG, JPG of SVG, max. 400 KB). Het verschijnt direct bovenaan de website, samen met de naam.",
+    logoReset: "Standaardlogo herstellen",
+    logoTooBig: "Dit bestand is te groot (max. 400 KB).",
     tagline: "Grensoverstijgend muzikaal talent.",
     membersArea: "Ledengedeelte",
     login: "Inloggen",
@@ -75,6 +84,15 @@ const dict = {
     mailBody: "Beste orkestmanager,\n\nIk meld mij af voor:\n{activity}\n\nReden van afwezigheid:\n\n\nMet vriendelijke groet,\n",
   },
   en: {
+    addToCalendar: "Add to my calendar",
+    syncTitle: "Sync the full orchestra calendar",
+    syncText: "Subscribe once: new activities and changes to date, time or location will appear automatically in your own calendar.",
+    copyLink: "Copy link",
+    copied: "Link copied",
+    branding: "Branding",
+    logoHelp: "Upload a new logo (PNG, JPG or SVG, max 400 KB). It appears at the top of the site right away, together with the name.",
+    logoReset: "Restore default logo",
+    logoTooBig: "This file is too large (max 400 KB).",
     tagline: "Cross-border musical talent.",
     membersArea: "Members area",
     login: "Log in",
