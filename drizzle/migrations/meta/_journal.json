@@ -15,6 +15,13 @@
       "when": 1793781273913,
       "tag": "0001_branding_and_calendar_feed",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793866199284,
+      "tag": "0002_add_roles",
+      "breakpoints": true
     }
   ]
 }
