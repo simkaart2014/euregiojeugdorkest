@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      absences: {
+        Row: {
+          activity_id: string
+          created_at: string
+          decided_at: string | null
+          id: string
+          reason: string
+          rejection_reason: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          activity_id: string
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          reason: string
+          rejection_reason?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          activity_id?: string
+          created_at?: string
+          decided_at?: string | null
+          id?: string
+          reason?: string
+          rejection_reason?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "absences_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "absences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       activities: {
         Row: {
           created_at: string
@@ -119,44 +167,310 @@ export type Database = {
         }
         Relationships: []
       }
+      contributions: {
+        Row: {
+          id: string
+          paid: boolean
+          updated_at: string
+          user_id: string
+          year: number
+        }
+        Insert: {
+          id?: string
+          paid?: boolean
+          updated_at?: string
+          user_id: string
+          year: number
+        }
+        Update: {
+          id?: string
+          paid?: boolean
+          updated_at?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contributions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      member_admin: {
+        Row: {
+          admin_notes: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_notes?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_admin_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          link: string | null
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           address: string | null
+          agree_media: boolean | null
+          agree_rules: boolean | null
           birth_date: string | null
+          bow_value: string | null
+          can_host: boolean | null
+          checked_at: string | null
+          city: string | null
+          conservatory_major: boolean | null
+          country: string | null
+          data_use_after_leave: boolean | null
+          diagnosis: string | null
+          diet: string | null
+          diet_other: string | null
           email: string | null
           emergency_contact: string | null
+          first_name: string | null
           full_name: string | null
+          has_diet: boolean | null
+          has_safe_case: boolean | null
+          host_count: number | null
+          host_particulars: string | null
           id: string
+          id_number: string | null
           instrument: string | null
+          instrument_brand: string | null
+          instrument_value: string | null
+          instrument2: string | null
+          insurance: string | null
+          interest_substitute: boolean | null
+          join_year: number | null
+          last_name: string | null
+          lessons_since: number | null
+          medication_name: string | null
+          music_education: string | null
           notes: string | null
+          other_particulars: string | null
+          parent1_email: string | null
+          parent1_name: string | null
+          parent1_phone: string | null
+          parent2_email: string | null
+          parent2_name: string | null
+          parent2_phone: string | null
           phone: string | null
+          photo: string | null
+          postal_code: string | null
+          shirt_size: string | null
+          study_or_work: string | null
+          teacher_email: string | null
+          teacher_first_name: string | null
+          teacher_last_name: string | null
+          teacher_phone: string | null
           updated_at: string
+          uses_medication: boolean | null
+          wants_host_family: boolean | null
         }
         Insert: {
           address?: string | null
+          agree_media?: boolean | null
+          agree_rules?: boolean | null
           birth_date?: string | null
+          bow_value?: string | null
+          can_host?: boolean | null
+          checked_at?: string | null
+          city?: string | null
+          conservatory_major?: boolean | null
+          country?: string | null
+          data_use_after_leave?: boolean | null
+          diagnosis?: string | null
+          diet?: string | null
+          diet_other?: string | null
           email?: string | null
           emergency_contact?: string | null
+          first_name?: string | null
           full_name?: string | null
+          has_diet?: boolean | null
+          has_safe_case?: boolean | null
+          host_count?: number | null
+          host_particulars?: string | null
           id: string
+          id_number?: string | null
           instrument?: string | null
+          instrument_brand?: string | null
+          instrument_value?: string | null
+          instrument2?: string | null
+          insurance?: string | null
+          interest_substitute?: boolean | null
+          join_year?: number | null
+          last_name?: string | null
+          lessons_since?: number | null
+          medication_name?: string | null
+          music_education?: string | null
           notes?: string | null
+          other_particulars?: string | null
+          parent1_email?: string | null
+          parent1_name?: string | null
+          parent1_phone?: string | null
+          parent2_email?: string | null
+          parent2_name?: string | null
+          parent2_phone?: string | null
           phone?: string | null
+          photo?: string | null
+          postal_code?: string | null
+          shirt_size?: string | null
+          study_or_work?: string | null
+          teacher_email?: string | null
+          teacher_first_name?: string | null
+          teacher_last_name?: string | null
+          teacher_phone?: string | null
           updated_at?: string
+          uses_medication?: boolean | null
+          wants_host_family?: boolean | null
         }
         Update: {
           address?: string | null
+          agree_media?: boolean | null
+          agree_rules?: boolean | null
           birth_date?: string | null
+          bow_value?: string | null
+          can_host?: boolean | null
+          checked_at?: string | null
+          city?: string | null
+          conservatory_major?: boolean | null
+          country?: string | null
+          data_use_after_leave?: boolean | null
+          diagnosis?: string | null
+          diet?: string | null
+          diet_other?: string | null
           email?: string | null
           emergency_contact?: string | null
+          first_name?: string | null
           full_name?: string | null
+          has_diet?: boolean | null
+          has_safe_case?: boolean | null
+          host_count?: number | null
+          host_particulars?: string | null
           id?: string
+          id_number?: string | null
           instrument?: string | null
+          instrument_brand?: string | null
+          instrument_value?: string | null
+          instrument2?: string | null
+          insurance?: string | null
+          interest_substitute?: boolean | null
+          join_year?: number | null
+          last_name?: string | null
+          lessons_since?: number | null
+          medication_name?: string | null
+          music_education?: string | null
           notes?: string | null
+          other_particulars?: string | null
+          parent1_email?: string | null
+          parent1_name?: string | null
+          parent1_phone?: string | null
+          parent2_email?: string | null
+          parent2_name?: string | null
+          parent2_phone?: string | null
           phone?: string | null
+          photo?: string | null
+          postal_code?: string | null
+          shirt_size?: string | null
+          study_or_work?: string | null
+          teacher_email?: string | null
+          teacher_first_name?: string | null
+          teacher_last_name?: string | null
+          teacher_phone?: string | null
           updated_at?: string
+          uses_medication?: boolean | null
+          wants_host_family?: boolean | null
         }
         Relationships: []
+      }
+      signup_requests: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          email: string
+          name: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          email: string
+          name?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          email?: string
+          name?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signup_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       site_settings: {
         Row: {
@@ -207,6 +521,19 @@ export type Database = {
         Returns: boolean
       }
       is_member: { Args: { _user_id: string }; Returns: boolean }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
+      member_names: {
+        Args: never
+        Returns: {
+          email: string
+          id: string
+          name: string
+        }[]
+      }
+      notify_admins: {
+        Args: { _body: string; _link: string; _title: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "member" | "treasurer" | "secretary"
