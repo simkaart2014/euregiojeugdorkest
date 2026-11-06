@@ -167,10 +167,11 @@ const dict = {
 
 export type TKey = keyof typeof dict.nl;
 
-const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: TKey) => string }>({
+const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: TKey) => string; tt: (nl: string, en: string) => string }>({
   lang: "nl",
   setLang: () => {},
   t: (k) => dict.nl[k],
+  tt: (nl) => nl,
 });
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -183,7 +184,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     setLangState(l);
     localStorage.setItem("ejo-lang", l);
   };
-  return <Ctx.Provider value={{ lang, setLang, t: (k) => dict[lang][k] }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ lang, setLang, t: (k) => dict[lang][k], tt: (nl, en) => (lang === "nl" ? nl : en) }}>{children}</Ctx.Provider>;
 }
 
 export const useT = () => useContext(Ctx);
