@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated/agenda'
 import { Route as AuthenticatedBeheerRouteImport } from './routes/_authenticated/beheer'
 import { Route as AuthenticatedBerichtenRouteImport } from './routes/_authenticated/berichten'
+import { Route as AuthenticatedLedenRouteImport } from './routes/_authenticated/leden'
 import { Route as AuthenticatedProfielRouteImport } from './routes/_authenticated/profiel'
 import { Route as ApiPublicCalendarTokenRouteImport } from './routes/api/public/calendar.$token'
 
@@ -47,6 +48,11 @@ const AuthenticatedBerichtenRoute = AuthenticatedBerichtenRouteImport.update({
   path: '/berichten',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLedenRoute = AuthenticatedLedenRouteImport.update({
+  id: '/leden',
+  path: '/leden',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedProfielRoute = AuthenticatedProfielRouteImport.update({
   id: '/profiel',
   path: '/profiel',
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/agenda': typeof AuthenticatedAgendaRoute
   '/beheer': typeof AuthenticatedBeheerRoute
   '/berichten': typeof AuthenticatedBerichtenRoute
+  '/leden': typeof AuthenticatedLedenRoute
   '/profiel': typeof AuthenticatedProfielRoute
   '/api/public/calendar/$token': typeof ApiPublicCalendarTokenRoute
 }
@@ -73,6 +80,7 @@ export interface FileRoutesByTo {
   '/agenda': typeof AuthenticatedAgendaRoute
   '/beheer': typeof AuthenticatedBeheerRoute
   '/berichten': typeof AuthenticatedBerichtenRoute
+  '/leden': typeof AuthenticatedLedenRoute
   '/profiel': typeof AuthenticatedProfielRoute
   '/api/public/calendar/$token': typeof ApiPublicCalendarTokenRoute
 }
@@ -84,6 +92,7 @@ export interface FileRoutesById {
   '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
   '/_authenticated/beheer': typeof AuthenticatedBeheerRoute
   '/_authenticated/berichten': typeof AuthenticatedBerichtenRoute
+  '/_authenticated/leden': typeof AuthenticatedLedenRoute
   '/_authenticated/profiel': typeof AuthenticatedProfielRoute
   '/api/public/calendar/$token': typeof ApiPublicCalendarTokenRoute
 }
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
     | '/agenda'
     | '/beheer'
     | '/berichten'
+    | '/leden'
     | '/profiel'
     | '/api/public/calendar/$token'
   fileRoutesByTo: FileRoutesByTo
@@ -104,6 +114,7 @@ export interface FileRouteTypes {
     | '/agenda'
     | '/beheer'
     | '/berichten'
+    | '/leden'
     | '/profiel'
     | '/api/public/calendar/$token'
   id:
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
     | '/_authenticated/agenda'
     | '/_authenticated/beheer'
     | '/_authenticated/berichten'
+    | '/_authenticated/leden'
     | '/_authenticated/profiel'
     | '/api/public/calendar/$token'
   fileRoutesById: FileRoutesById
@@ -169,6 +181,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBerichtenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/leden': {
+      id: '/_authenticated/leden'
+      path: '/leden'
+      fullPath: '/leden'
+      preLoaderRoute: typeof AuthenticatedLedenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/profiel': {
       id: '/_authenticated/profiel'
       path: '/profiel'
@@ -190,6 +209,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAgendaRoute: typeof AuthenticatedAgendaRoute
   AuthenticatedBeheerRoute: typeof AuthenticatedBeheerRoute
   AuthenticatedBerichtenRoute: typeof AuthenticatedBerichtenRoute
+  AuthenticatedLedenRoute: typeof AuthenticatedLedenRoute
   AuthenticatedProfielRoute: typeof AuthenticatedProfielRoute
 }
 
@@ -197,6 +217,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAgendaRoute: AuthenticatedAgendaRoute,
   AuthenticatedBeheerRoute: AuthenticatedBeheerRoute,
   AuthenticatedBerichtenRoute: AuthenticatedBerichtenRoute,
+  AuthenticatedLedenRoute: AuthenticatedLedenRoute,
   AuthenticatedProfielRoute: AuthenticatedProfielRoute,
 }
 

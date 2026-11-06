@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, MailX, Megaphone } from "lucide-react";
 import heroAsset from "@/assets/orchestra_stage.jpeg.asset.json";
 const hero = heroAsset.url;
 import { Button } from "@/components/ui/button";
@@ -19,11 +18,6 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { t } = useT();
-  const feats = [
-    { icon: CalendarDays, label: t("feat1") },
-    { icon: MailX, label: t("feat2") },
-    { icon: Megaphone, label: t("feat3") },
-  ];
   return (
     <>
       <section className="relative overflow-hidden bg-hero text-primary-foreground">
@@ -47,21 +41,11 @@ function Index() {
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-4 py-16">
-        <div className="grid gap-10 md:grid-cols-[1.2fr_1fr]">
+        <div className="grid gap-10 max-w-3xl">
           <div>
             <h2 className="text-3xl font-semibold">{t("aboutTitle")}</h2>
             <p className="mt-4 leading-relaxed text-muted-foreground">{t("aboutText")}</p>
           </div>
-          <ul className="space-y-3">
-            {feats.map((f) => (
-              <li key={f.label} className="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-card">
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-accent text-primary">
-                  <f.icon className="h-5 w-5" />
-                </span>
-                <span className="font-medium">{f.label}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
     </>
