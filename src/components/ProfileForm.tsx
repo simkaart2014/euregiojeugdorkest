@@ -11,7 +11,7 @@ import { ageFrom, ALL_FIELDS, isValidPhone, isVisible, label, missingFields, SEC
 
 type Row = Record<string, unknown>;
 
-export function ProfileForm({ userId, initial, email, onSaved }: { userId: string; initial: Row | null; email?: string | null; onSaved?: () => void }) {
+export function ProfileForm({ userId, initial, email, onSaved }: { userId: string; initial: Row | null; email?: string | null | undefined; onSaved?: () => void }) {
   const { lang, tt } = useT();
   const [form, setForm] = useState<Row>({});
   const [busy, setBusy] = useState(false);
