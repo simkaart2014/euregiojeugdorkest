@@ -1,14 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Clock, MailX } from "lucide-react";
+import { Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { MemberGate } from "@/components/MemberGate";
 import { LocationBlock } from "@/components/LocationBlock";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useT } from "@/lib/i18n";
 import { fmtDate, fmtDay, fmtTime, kindKey } from "@/lib/format";
-import { absenceMailto } from "@/lib/links";
+import { AbsenceRequest } from "@/components/AbsenceRequest";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { SyncCalendar } from "@/components/SyncCalendar";
 
@@ -19,6 +18,8 @@ export const Route = createFileRoute("/_authenticated/agenda")({
       { name: "description", content: "Repetities, concerten en activiteiten van het orkest." },
       { property: "og:title", content: "Agenda — Euregio Jeugd Orkest" },
       { property: "og:description", content: "Repetities, concerten en activiteiten." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
@@ -50,8 +51,6 @@ function Agenda() {
       <ul className="mt-6 space-y-4">
         {upcoming.map((a) => {
           const d = fmtDay(a.starts_at, lang);
-          const when = `${fmtDate(a.starts_at, lang)} ${fmtTime(a.starts_at, lang)}`;
-          const body = t("mailBody").replace("{activity}", `${a.title} — ${when}${a.location_name ? ` — ${a.location_name}` : ""}`);
           return (
             <li key={a.id} className="flex gap-4 rounded-2xl border bg-card p-4 shadow-card">
               <div className="flex w-14 shrink-0 flex-col items-center rounded-xl bg-primary py-2 text-primary-foreground">
@@ -74,12 +73,7 @@ function Agenda() {
                 <LocationBlock name={a.location_name} address={a.location_address} />
                 <div className="flex flex-wrap gap-2">
                 <AddToCalendar event={a} />
-                <Button variant="destructive" size="sm" asChild>
-                  <a href={absenceMailto(`${t("mailSubject")}: ${a.title} (${when})`, body)}>
-                    <MailX className="h-4 w-4" />
-                    {t("unsubscribe")}
-                  </a>
-                </Button>
+                 <AbsenceRequest activityId={a.id} title={a.title} />
                 </div>
               </div>
             </li>

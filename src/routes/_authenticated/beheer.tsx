@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Pencil, Trash2, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { MemberGate } from "@/components/MemberGate";
+import { AbsenceManager } from "@/components/AbsenceManager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +22,8 @@ export const Route = createFileRoute("/_authenticated/beheer")({
       { name: "description", content: "Beheer van activiteiten, berichten en ledentoegang." },
       { property: "og:title", content: "Beheer — Euregio Jeugd Orkest" },
       { property: "og:description", content: "Beheeromgeving voor de orkestmanager." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
@@ -40,10 +43,12 @@ function Beheer() {
           <TabsTrigger value="act">{t("activities")}</TabsTrigger>
           <TabsTrigger value="msg">{t("messages")}</TabsTrigger>
           <TabsTrigger value="access">{t("accessList")}</TabsTrigger>
+          <TabsTrigger value="absences">{t("absences")}</TabsTrigger>
         </TabsList>
         <TabsContent value="act"><Activities /></TabsContent>
         <TabsContent value="msg"><Messages /></TabsContent>
         <TabsContent value="access"><Access /></TabsContent>
+        <TabsContent value="absences"><AbsenceManager /></TabsContent>
       </Tabs>
     </div>
   );

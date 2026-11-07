@@ -15,6 +15,8 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Log in op het ledengedeelte van het Euregio Jeugd Orkest." },
       { property: "og:title", content: "Inloggen — Euregio Jeugd Orkest" },
       { property: "og:description", content: "Toegang tot het ledengedeelte." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,

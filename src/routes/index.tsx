@@ -11,6 +11,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Het Euregio Jeugd Orkest: agenda, berichten en ledeninformatie op één plek." },
       { property: "og:title", content: "Euregio Jeugd Orkest" },
       { property: "og:description", content: "Agenda, berichten en ledeninformatie van het Euregio Jeugd Orkest." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
