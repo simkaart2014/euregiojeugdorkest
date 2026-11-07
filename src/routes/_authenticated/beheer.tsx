@@ -41,14 +41,10 @@ function Beheer() {
           <TabsTrigger value="act">{t("activities")}</TabsTrigger>
           <TabsTrigger value="msg">{t("messages")}</TabsTrigger>
           <TabsTrigger value="access">{t("accessList")}</TabsTrigger>
-          <TabsTrigger value="members">{t("members")}</TabsTrigger>
-          <TabsTrigger value="brand">{t("branding")}</TabsTrigger>
         </TabsList>
         <TabsContent value="act"><Activities /></TabsContent>
         <TabsContent value="msg"><Messages /></TabsContent>
         <TabsContent value="access"><Access /></TabsContent>
-        <TabsContent value="members"><Members /></TabsContent>
-        <TabsContent value="brand"><Branding /></TabsContent>
       </Tabs>
     </div>
   );
