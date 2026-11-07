@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedAfmeldingenRouteImport } from './routes/_authenticated/afmeldingen'
 import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated/agenda'
 import { Route as AuthenticatedBeheerRouteImport } from './routes/_authenticated/beheer'
 import { Route as AuthenticatedBerichtenRouteImport } from './routes/_authenticated/berichten'
@@ -33,6 +34,12 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAfmeldingenRoute =
+  AuthenticatedAfmeldingenRouteImport.update({
+    id: '/afmeldingen',
+    path: '/afmeldingen',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAgendaRoute = AuthenticatedAgendaRouteImport.update({
   id: '/agenda',
   path: '/agenda',
@@ -67,6 +74,7 @@ const ApiPublicCalendarTokenRoute = ApiPublicCalendarTokenRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/afmeldingen': typeof AuthenticatedAfmeldingenRoute
   '/agenda': typeof AuthenticatedAgendaRoute
   '/beheer': typeof AuthenticatedBeheerRoute
   '/berichten': typeof AuthenticatedBerichtenRoute
@@ -77,6 +85,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/afmeldingen': typeof AuthenticatedAfmeldingenRoute
   '/agenda': typeof AuthenticatedAgendaRoute
   '/beheer': typeof AuthenticatedBeheerRoute
   '/berichten': typeof AuthenticatedBerichtenRoute
@@ -89,6 +98,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/afmeldingen': typeof AuthenticatedAfmeldingenRoute
   '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
   '/_authenticated/beheer': typeof AuthenticatedBeheerRoute
   '/_authenticated/berichten': typeof AuthenticatedBerichtenRoute
@@ -101,6 +111,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/afmeldingen'
     | '/agenda'
     | '/beheer'
     | '/berichten'
@@ -111,6 +122,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/afmeldingen'
     | '/agenda'
     | '/beheer'
     | '/berichten'
@@ -122,6 +134,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/afmeldingen'
     | '/_authenticated/agenda'
     | '/_authenticated/beheer'
     | '/_authenticated/berichten'
@@ -159,6 +172,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/afmeldingen': {
+      id: '/_authenticated/afmeldingen'
+      path: '/afmeldingen'
+      fullPath: '/afmeldingen'
+      preLoaderRoute: typeof AuthenticatedAfmeldingenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/agenda': {
       id: '/_authenticated/agenda'
@@ -206,6 +226,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAfmeldingenRoute: typeof AuthenticatedAfmeldingenRoute
   AuthenticatedAgendaRoute: typeof AuthenticatedAgendaRoute
   AuthenticatedBeheerRoute: typeof AuthenticatedBeheerRoute
   AuthenticatedBerichtenRoute: typeof AuthenticatedBerichtenRoute
@@ -214,6 +235,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAfmeldingenRoute: AuthenticatedAfmeldingenRoute,
   AuthenticatedAgendaRoute: AuthenticatedAgendaRoute,
   AuthenticatedBeheerRoute: AuthenticatedBeheerRoute,
   AuthenticatedBerichtenRoute: AuthenticatedBerichtenRoute,
