@@ -16,6 +16,8 @@ export const Route = createFileRoute("/_authenticated/profiel")({
       { name: "description", content: "Bekijk en bewerk je ledenprofiel." },
       { property: "og:title", content: "Mijn profiel — Euregio Jeugd Orkest" },
       { property: "og:description", content: "Je ledenprofiel." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Profiel,

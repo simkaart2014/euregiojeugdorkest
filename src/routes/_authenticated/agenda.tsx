@@ -18,6 +18,8 @@ export const Route = createFileRoute("/_authenticated/agenda")({
       { name: "description", content: "Repetities, concerten en activiteiten van het orkest." },
       { property: "og:title", content: "Agenda — Euregio Jeugd Orkest" },
       { property: "og:description", content: "Repetities, concerten en activiteiten." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (

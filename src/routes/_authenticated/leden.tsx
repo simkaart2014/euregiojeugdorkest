@@ -21,6 +21,8 @@ export const Route = createFileRoute("/_authenticated/leden")({
       { name: "description", content: "Ledenbeheer voor de orkestmanager en het bestuur." },
       { property: "og:title", content: "Leden — Euregio Jeugd Orkest" },
       { property: "og:description", content: "Ledenbeheer van het Euregio Jeugd Orkest." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Leden,
