@@ -19,7 +19,7 @@ describe("Manager rejection", () => {
   beforeEach(() => vi.clearAllMocks());
   it("opens the rejection dialog without saving and requires a reason before enabling confirmation", () => {
     render(<I18nProvider><AbsenceManager /></I18nProvider>);
-    fireEvent.click(screen.getByRole("button", { name: "Afwijzen", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Afwijzen$/ }));
     const confirm = screen.getByRole("button", { name: "Afwijzing bevestigen" });
     expect(confirm).toBeDisabled();
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "  " } });
