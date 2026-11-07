@@ -1,5 +1,6 @@
 # Afmeldingen
-- [ ] Aanvragen en statussen in de agenda.
-- [ ] Beoordelen met verplichte afwijsreden en geschiedenis in beheer.
-- [ ] Tests en ingelogde controle.
+- [x] Aanvragen en statussen in de agenda.
+- [x] Beoordelen met verplichte afwijsreden en geschiedenis in beheer.
+- [x] Regeltests en ingelogde ledenweergave gecontroleerd.
+- [ ] Volledige afhandeling controleren — beschikbare sessie is van een lid, niet de beheerder.
 - [ ] Automatische bevestigingsmail — wacht op e-maildomeinsetup.

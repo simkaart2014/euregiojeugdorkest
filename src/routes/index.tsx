@@ -13,8 +13,6 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "Agenda, berichten en ledeninformatie van het Euregio Jeugd Orkest." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:image", content: hero },
-      { name: "twitter:image", content: hero },
     ],
   }),
   component: Index,
