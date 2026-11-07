@@ -12,7 +12,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useT } from "@/lib/i18n";
-import { useLogo } from "@/hooks/use-logo";
 import { fmtDate, fmtTime, kindKey, toLocalInput } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/beheer")({
@@ -256,57 +255,4 @@ function Access() {
   );
 }
 
-function Members() {
-  const { t } = useT();
-  const { data = [] } = useQuery({
-    queryKey: ["profiles-all"],
-    queryFn: async () => (await supabase.from("profiles").select("*").order("full_name")).data ?? [],
-  });
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      {data.map((p) => (
-        <div key={p.id} className="rounded-xl border bg-card p-4 text-sm shadow-card">
-          <div className="font-semibold">{p.full_name || "—"}</div>
-          <div className="text-muted-foreground">{p.email}</div>
-          {p.instrument && <div>{t("instrument")}: {p.instrument}</div>}
-          {p.phone && <div>{t("phone")}: {p.phone}</div>}
-          {p.emergency_contact && <div>{t("emergency")}: {p.emergency_contact}</div>}
-        </div>
-      ))}
-    </div>
-  );
-}
 
-function Branding() {
-  const { t } = useT();
-  const qc = useQueryClient();
-  const logo = useLogo();
-  const upload = (file?: File) => {
-    if (!file) return;
-    if (file.size > 400_000) { toast.error(t("logoTooBig")); return; }
-    const r = new FileReader();
-    r.onload = async () => {
-      const { error } = await supabase.from("site_settings").upsert({ key: "logo", value: String(r.result), updated_at: new Date().toISOString() });
-      if (error) { toast.error(error.message); return; }
-      toast.success(t("saved"));
-      qc.invalidateQueries({ queryKey: ["site-logo"] });
-    };
-    r.readAsDataURL(file);
-  };
-  const reset = async () => {
-    await supabase.from("site_settings").delete().eq("key", "logo");
-    qc.invalidateQueries({ queryKey: ["site-logo"] });
-  };
-  return (
-    <div className="space-y-4 rounded-xl border bg-card p-4 shadow-card">
-      <div className="flex items-center gap-4">
-        <img src={logo} alt="Logo" className="h-20 w-20 rounded-lg border object-contain p-1" />
-        <p className="text-sm text-muted-foreground">{t("logoHelp")}</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" className="max-w-xs" onChange={(e) => upload(e.target.files?.[0])} />
-        <Button variant="outline" onClick={reset}>{t("logoReset")}</Button>
-      </div>
-    </div>
-  );
-}
