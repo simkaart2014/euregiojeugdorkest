@@ -1,6 +1,5 @@
-# Afmeldingen
 # Contributie
-- [ ] Schooljaren in ledenbeheer, profiel en Excel; regeltests en profielweergave controleren.
+- [x] Schooljaren in ledenbeheer, profiel en Excel; zeven regeltests geslaagd, ingelogde profielweergave gecontroleerd.
 
 # Afmeldingen
 - [x] Aanvragen en statussen in de agenda.
