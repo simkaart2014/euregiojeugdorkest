@@ -1,4 +1,9 @@
 # Contributie
+# Nieuwe aanmeldingen
+- [ ] Goedkeuringsicoontjes en veilige beoordeling controleren; meldingen bij afwijzing aanvullen.
+- [ ] E-mail voor nieuwe aanmeldingen en beslissingen — wacht op e-maildomeinsetup.
+
+# Contributie
 - [x] Schooljaren in ledenbeheer, profiel en Excel; zeven regeltests geslaagd, ingelogde profielweergave gecontroleerd.
 
 # Afmeldingen
