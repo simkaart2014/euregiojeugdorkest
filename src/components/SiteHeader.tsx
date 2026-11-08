@@ -34,7 +34,10 @@ export function SiteHeader() {
                 <Link to="/leden" className={navCls} activeProps={active}>{tt("Leden", "Members")}</Link>
               )}
               {data.isAdmin && (
-                <Link to="/beheer" className={navCls} activeProps={active}>{t("admin")}</Link>
+                <>
+                  <Link to="/afmeldingen" className={navCls} activeProps={active}>{t("absences")}</Link>
+                  <Link to="/beheer" className={navCls} activeProps={active}>{t("admin")}</Link>
+                </>
               )}
             </>
           )}
