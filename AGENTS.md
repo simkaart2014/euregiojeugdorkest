@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Rules
+- Signup approval lives in a dedicated tested component, only updates pending requests, and relies on database triggers for access and decision notifications; this prevents duplicate decisions and client-forged notifications.
 - Contributions use a shared school-year helper and store the starting year in the existing year field; this preserves payment records across profile, management and export views.
 - Membership = email in `allowed_emails` (checked by `is_member` SQL fn); admin via `user_roles`, auto-granted to the manager email by signup trigger. Why: manager controls access by email only.
 - UI strings live in `src/lib/i18n.tsx` (nl/en). Why: bilingual site from one dictionary.

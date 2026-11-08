@@ -29,6 +29,13 @@
       "when": 1793866249039,
       "tag": "0003_members_absences_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794126882937,
+      "tag": "0004_protect_signup_decisions_and_notify_rejection",
+      "breakpoints": true
     }
   ]
 }
