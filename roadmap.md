@@ -1,3 +1,6 @@
+# Contributie
+- [x] Schooljaren in ledenbeheer, profiel en Excel; zeven regeltests geslaagd, ingelogde profielweergave gecontroleerd.
+
 # Afmeldingen
 - [x] Aanvragen en statussen in de agenda.
 - [x] Beoordelen met verplichte afwijsreden en geschiedenis in beheer.

@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Rules
+- Contributions use a shared school-year helper and store the starting year in the existing year field; this preserves payment records across profile, management and export views.
 - Membership = email in `allowed_emails` (checked by `is_member` SQL fn); admin via `user_roles`, auto-granted to the manager email by signup trigger. Why: manager controls access by email only.
 - UI strings live in `src/lib/i18n.tsx` (nl/en). Why: bilingual site from one dictionary.
 - Logo override is a data URL in `site_settings` (key `logo`); public storage buckets are blocked in this workspace. Why: admin can replace the logo without a bucket.
