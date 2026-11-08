@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ProfileForm } from "@/components/ProfileForm";
 import { useT } from "@/lib/i18n";
 import { missingFields, needsYearlyCheck } from "@/lib/profile-schema";
+import { schoolYearLabel } from "@/lib/school-year";
 
 export const Route = createFileRoute("/_authenticated/profiel")({
   head: () => ({
@@ -32,12 +33,18 @@ function Profiel() {
   const { data } = useQuery({
     queryKey: ["profile", uid],
     enabled: !!uid,
-    queryFn: async () => (await supabase.from("profiles").select("*").eq("id", uid!).maybeSingle()).data,
+    queryFn: async () => {
+      if (!uid) return null;
+      return (await supabase.from("profiles").select("*").eq("id", uid).maybeSingle()).data;
+    },
   });
   const { data: contrib = [] } = useQuery({
     queryKey: ["contrib-own", uid],
     enabled: !!uid,
-    queryFn: async () => (await supabase.from("contributions").select("*").eq("user_id", uid!).order("year", { ascending: false })).data ?? [],
+    queryFn: async () => {
+      if (!uid) return [];
+      return (await supabase.from("contributions").select("*").eq("user_id", uid).order("year", { ascending: false })).data ?? [];
+    },
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["profile"] });
   const confirmCheck = async () => {
@@ -85,11 +92,11 @@ function Profiel() {
       {uid && <ProfileForm userId={uid} initial={data ?? null} email={me?.user?.email} onSaved={refresh} />}
 
       <div className="rounded-2xl border bg-card p-5 shadow-card">
-        <div className="font-display text-lg uppercase text-primary">6. {tt("Contributie", "Membership fee")}</div>
+        <div className="font-display text-lg uppercase text-primary">6. {t("contributionSchoolYear")}</div>
         <p className="mt-1 text-xs text-muted-foreground">{tt("Wordt bijgehouden door de penningmeester.", "Maintained by the treasurer.")}</p>
         <ul className="mt-3 space-y-1 text-sm">
           {contrib.length === 0 && <li className="text-muted-foreground">—</li>}
-          {contrib.map((c) => <li key={c.id}>{c.year}: {c.paid ? tt("betaald", "paid") : tt("niet betaald", "not paid")}</li>)}
+          {contrib.map((c) => <li key={c.id}>{schoolYearLabel(c.year)}: {c.paid ? tt("betaald", "paid") : tt("niet betaald", "not paid")}</li>)}
         </ul>
       </div>
     </div>

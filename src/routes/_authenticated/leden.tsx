@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ProfileForm } from "@/components/ProfileForm";
 import { useT } from "@/lib/i18n";
+import { contributionSchoolYears, schoolYearLabel } from "@/lib/school-year";
 import { ageFrom, ALL_FIELDS, displayValue, fullName, label, missingFields, needsYearlyCheck } from "@/lib/profile-schema";
 
 export const Route = createFileRoute("/_authenticated/leden")({
@@ -29,7 +30,6 @@ export const Route = createFileRoute("/_authenticated/leden")({
 });
 
 type Row = Record<string, unknown> & { id: string };
-const YEAR = new Date().getFullYear();
 
 function Leden() {
   const { data: me, isLoading } = useMember();
@@ -111,7 +111,7 @@ function MemberList({ canRoles, canContrib }: { canRoles: boolean; canContrib: b
       { header: "Leeftijd", key: "_age", width: 10 },
       { header: "Profiel volledig", key: "_complete", width: 14 },
       { header: "Laatst gecontroleerd", key: "_checked", width: 20 },
-      ...years.map((y) => ({ header: `Contributie ${y}`, key: `_c${y}`, width: 14 })),
+      ...years.map((y) => ({ header: `Contributie ${schoolYearLabel(y)}`, key: `_c${y}`, width: 24 })),
       { header: "Interne administratie", key: "_notes", width: 40 },
     ];
     ws.getRow(1).font = { bold: true };
@@ -212,11 +212,11 @@ function MemberDetail({ p, canRoles, canContrib }: { p: Row; canRoles: boolean; 
 }
 
 function ContribEditor({ userId }: { userId: string }) {
-  const { tt } = useT();
+  const { t, tt } = useT();
   const qc = useQueryClient();
   const { data: contribs = [] } = useContribs();
   const mine = contribs.filter((c) => c.user_id === userId);
-  const years = [YEAR - 2, YEAR - 1, YEAR, YEAR + 1];
+  const years = contributionSchoolYears();
   const toggle = async (year: number) => {
     const cur = mine.find((c) => c.year === year);
     const { error } = cur
@@ -227,11 +227,11 @@ function ContribEditor({ userId }: { userId: string }) {
   };
   return (
     <div className="rounded-xl border p-4">
-      <div className="font-display uppercase text-primary">6. {tt("Contributie", "Membership fee")}</div>
+      <div className="font-display uppercase text-primary">6. {t("contributionSchoolYear")}</div>
       <div className="mt-2 flex flex-wrap gap-2">
         {years.map((y) => {
           const paid = mine.find((c) => c.year === y)?.paid;
-          return <Button key={y} size="sm" variant={paid ? "default" : "outline"} onClick={() => toggle(y)}>{y}: {paid ? tt("betaald", "paid") : tt("niet betaald", "unpaid")}</Button>;
+          return <Button key={y} size="sm" variant={paid ? "default" : "outline"} onClick={() => toggle(y)}>{schoolYearLabel(y)}: {paid ? tt("betaald", "paid") : tt("niet betaald", "unpaid")}</Button>;
         })}
       </div>
     </div>

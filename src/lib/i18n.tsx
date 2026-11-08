@@ -4,6 +4,7 @@ export type Lang = "nl" | "en";
 
 const dict = {
   nl: {
+    contributionSchoolYear: "Contributie per schooljaar",
     absences: "Afmeldingen",
     absenceRequested: "Afmelding aangevraagd",
     absencePending: "Verzoek ingediend",
@@ -104,6 +105,7 @@ const dict = {
     mailBody: "Beste orkestmanager,\n\nIk meld mij af voor:\n{activity}\n\nReden van afwezigheid:\n\n\nMet vriendelijke groet,\n",
   },
   en: {
+    contributionSchoolYear: "Membership fee per school year",
     absences: "Absence requests",
     absenceRequested: "Absence requested",
     absencePending: "Request submitted",
