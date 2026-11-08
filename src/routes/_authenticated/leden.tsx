@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Check, Download, X, Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMember } from "@/hooks/use-member";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ProfileForm } from "@/components/ProfileForm";
+import { SignupRequests } from "@/components/SignupRequests";
 import { useT } from "@/lib/i18n";
 import { contributionSchoolYears, schoolYearLabel } from "@/lib/school-year";
 import { ageFrom, ALL_FIELDS, displayValue, fullName, label, missingFields, needsYearlyCheck } from "@/lib/profile-schema";
@@ -42,40 +43,6 @@ function Leden() {
       {me.isAdmin && <SignupRequests />}
       {me.isStaff ? <MemberList canRoles={me.isAdmin} canContrib={me.isTreasurer} /> : <ContribOnly />}
     </div>
-  );
-}
-
-function SignupRequests() {
-  const { tt, lang } = useT();
-  const qc = useQueryClient();
-  const { data = [] } = useQuery({
-    queryKey: ["signup-requests"],
-    queryFn: async () => (await supabase.from("signup_requests").select("*").eq("status", "pending").order("created_at")).data ?? [],
-  });
-  const decide = async (id: string, status: "approved" | "rejected") => {
-    const { error } = await supabase.from("signup_requests").update({ status, decided_at: new Date().toISOString() }).eq("user_id", id);
-    if (error) { toast.error(error.message); return; }
-    toast.success(status === "approved" ? tt("Goedgekeurd", "Approved") : tt("Afgewezen", "Rejected"));
-    qc.invalidateQueries({ queryKey: ["signup-requests"] });
-    qc.invalidateQueries({ queryKey: ["allowed"] });
-  };
-  if (data.length === 0) return null;
-  return (
-    <section className="rounded-2xl border-2 border-primary/40 bg-accent/40 p-4">
-      <h2 className="font-semibold">{tt("Nieuwe aanmeldingen", "New sign-ups")} ({data.length})</h2>
-      <ul className="mt-3 divide-y rounded-xl border bg-card">
-        {data.map((r) => (
-          <li key={r.user_id} className="flex items-center gap-3 px-4 py-3">
-            <div className="min-w-0 flex-1">
-              <div className="truncate font-medium">{r.name || r.email}</div>
-              <div className="truncate text-xs text-muted-foreground">{r.email} · {new Date(r.created_at).toLocaleDateString(lang === "nl" ? "nl-NL" : "en-GB")}</div>
-            </div>
-            <Button size="icon" aria-label={tt("Goedkeuren", "Approve")} onClick={() => decide(r.user_id, "approved")}><Check className="h-4 w-4" /></Button>
-            <Button size="icon" variant="destructive" aria-label={tt("Afwijzen", "Reject")} onClick={() => decide(r.user_id, "rejected")}><X className="h-4 w-4" /></Button>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 

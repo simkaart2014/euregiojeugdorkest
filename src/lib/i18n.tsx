@@ -4,6 +4,9 @@ export type Lang = "nl" | "en";
 
 const dict = {
   nl: {
+    newSignups: "Nieuwe aanmeldingen",
+    noSignups: "Geen nieuwe aanmeldingen om te beoordelen.",
+    signupAlreadyDecided: "Deze aanmelding is al beoordeeld.",
     contributionSchoolYear: "Contributie per schooljaar",
     absences: "Afmeldingen",
     absenceRequested: "Afmelding aangevraagd",
@@ -105,6 +108,9 @@ const dict = {
     mailBody: "Beste orkestmanager,\n\nIk meld mij af voor:\n{activity}\n\nReden van afwezigheid:\n\n\nMet vriendelijke groet,\n",
   },
   en: {
+    newSignups: "New sign-ups",
+    noSignups: "No new sign-ups to review.",
+    signupAlreadyDecided: "This sign-up has already been reviewed.",
     contributionSchoolYear: "Membership fee per school year",
     absences: "Absence requests",
     absenceRequested: "Absence requested",
