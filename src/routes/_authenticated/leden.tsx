@@ -165,15 +165,15 @@ function MemberDetail({ p, canRoles, canContrib }: { p: Row; canRoles: boolean; 
   };
   return (
     <div className="space-y-6">
+      <ProfileForm userId={p.id} initial={p} email={p["email"] as string} onSaved={() => qc.invalidateQueries({ queryKey: ["profiles-all"] })} />
+      {canContrib && <ContribEditor userId={p.id} />}
+      {canRoles && <RoleEditor userId={p.id} />}
       <div className="rounded-xl border-2 border-dashed border-primary/40 p-4">
         <div className="font-display uppercase text-primary">{tt("8. Interne administratie (Taetske)", "8. Internal administration")}</div>
         <p className="text-xs text-muted-foreground">{tt("Niet zichtbaar voor het lid.", "Not visible to the member.")}</p>
         <Textarea className="mt-2" rows={4} value={note ?? notes?.admin_notes ?? ""} onChange={(e) => setNote(e.target.value)} />
         <Button size="sm" className="mt-2" onClick={saveNote}>{tt("Opslaan", "Save")}</Button>
       </div>
-      {canContrib && <ContribEditor userId={p.id} />}
-      {canRoles && <RoleEditor userId={p.id} />}
-      <ProfileForm userId={p.id} initial={p} email={p["email"] as string} onSaved={() => qc.invalidateQueries({ queryKey: ["profiles-all"] })} />
     </div>
   );
 }
@@ -207,7 +207,7 @@ function ContribEditor({ userId }: { userId: string }) {
 
 const ROLES = [
   { r: "admin", nl: "Beheerder", en: "Admin" },
-  { r: "secretary", nl: "Secretariaat (Taetske)", en: "Secretary" },
+  { r: "scouting", nl: "Scouting (Taetske)", en: "Scouting" },
   { r: "treasurer", nl: "Penningmeester", en: "Treasurer" },
 ] as const;
 

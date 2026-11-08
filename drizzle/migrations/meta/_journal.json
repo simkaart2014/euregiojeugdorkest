@@ -36,6 +36,13 @@
       "when": 1794126882937,
       "tag": "0004_protect_signup_decisions_and_notify_rejection",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794137312646,
+      "tag": "0005_rename_secretary_role_to_scouting",
+      "breakpoints": true
     }
   ]
 }
