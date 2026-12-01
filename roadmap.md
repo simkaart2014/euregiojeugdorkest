@@ -6,6 +6,9 @@
 # Contributie
 - [x] Schooljaren in ledenbeheer, profiel en Excel; zeven regeltests geslaagd, ingelogde profielweergave gecontroleerd.
 
+# Profielvolgorde en Scouting
+- [x] Ingelogd als beheerder gecontroleerd op computer en telefoon: profielgegevens eerst, contributie, rollen en interne administratie eronder; Scouting zichtbaar en bestaande toegangsfuncties gecontroleerd; vier profieltests geslaagd.
+
 # Afmeldingen
 - [x] Aanvragen en statussen in de agenda.
 - [x] Beoordelen met verplichte afwijsreden en geschiedenis in beheer.
