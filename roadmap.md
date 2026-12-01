@@ -1,4 +1,5 @@
 # Nieuwe aanmeldingen
+- [ ] Existing email and review verification blockers remain as listed below.
 - [x] Goedkeuringsicoontjes en veilige beoordeling gecontroleerd met drie tests; melding bij afwijzing toegevoegd en aanwezigheid gecontroleerd.
 - [ ] Volledige nieuwe aanmelding en beoordeling via beheerder controleren — beschikbare sessie is van een lid, niet de beheerder.
 - [ ] E-mail voor nieuwe aanmeldingen en beslissingen — wacht op e-maildomeinsetup.
@@ -15,3 +16,15 @@
 - [x] Regeltests en ingelogde ledenweergave gecontroleerd.
 - [ ] Volledige afhandeling controleren — beschikbare sessie is van een lid, niet de beheerder.
 - [ ] Automatische bevestigingsmail — wacht op e-maildomeinsetup.
+
+# Expanded member and public experience
+- [x] Record the expanded brief and separate immediate scope from later media sharing.
+- [ ] Choose the first release scope — waiting for the user's choice: members, public pages, both, or plan only.
+- [ ] Member information wall and monthly agenda with calendar integration and location links; clarify whether four appointments is a display preference or a hard limit before enforcing it.
+- [ ] Appointment checklists: what to bring and prepare.
+- [ ] Preserve absence review and school-year contribution records; add contribution payments after payment setup is chosen.
+- [ ] Private member messaging, forum/helpdesk (carpools, host families, lost and found), and polls/surveys.
+- [ ] Push notifications for members and public subscribers — requires messaging connection setup.
+- [ ] Public concert calendar with ticket links, public news, team profiles, programmes/booklets, donations, and audio/video teasers.
+- [ ] Public content, ticket links, team details, programmes, teasers, and donation/payment setup — waiting for approved content and service setup.
+- Deferred: photo sharing, score sharing, and podcasts; do not implement in the first release.
