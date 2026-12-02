@@ -57,6 +57,13 @@
       "when": 1796230497054,
       "tag": "0007_activity_checklists",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796230617186,
+      "tag": "0008_lock_down_role_checks",
+      "breakpoints": true
     }
   ]
 }
