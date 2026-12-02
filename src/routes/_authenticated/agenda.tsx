@@ -10,6 +10,7 @@ import { fmtDate, fmtDay, fmtTime, kindKey } from "@/lib/format";
 import { AbsenceRequest } from "@/components/AbsenceRequest";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { SyncCalendar } from "@/components/SyncCalendar";
+import { ActivityChecklist } from "@/components/ActivityChecklist";
 
 export const Route = createFileRoute("/_authenticated/agenda")({
   head: () => ({
@@ -71,6 +72,7 @@ function Agenda() {
                   {a.description && <p className="mt-2 text-sm">{a.description}</p>}
                 </div>
                 <LocationBlock name={a.location_name} address={a.location_address} />
+                <ActivityChecklist activityId={a.id} />
                 <div className="flex flex-wrap gap-2">
                 <AddToCalendar event={a} />
                  <AbsenceRequest activityId={a.id} title={a.title} />

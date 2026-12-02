@@ -50,6 +50,13 @@
       "when": 1794137340014,
       "tag": "0006_update_role_functions_to_scouting",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796230497054,
+      "tag": "0007_activity_checklists",
+      "breakpoints": true
     }
   ]
 }
