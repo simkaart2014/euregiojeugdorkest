@@ -43,25 +43,14 @@ function Agenda() {
   });
   const now = Date.now();
   const upcoming = data.filter((a) => new Date(a.ends_at ?? a.starts_at).getTime() >= now);
-  const months: { key: string; label: string; items: typeof upcoming }[] = [];
-  for (const a of upcoming) {
-    const dt = new Date(a.starts_at);
-    const key = `${dt.getFullYear()}-${dt.getMonth()}`;
-    let g = months.find((m) => m.key === key);
-    if (!g) { g = { key, label: dt.toLocaleDateString(lang === "nl" ? "nl-NL" : "en-GB", { month: "long", year: "numeric" }), items: [] }; months.push(g); }
-    g.items.push(a);
-  }
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-3xl font-semibold">{t("upcoming")}</h1>
       <SyncCalendar />
       {upcoming.length === 0 && <p className="mt-6 text-muted-foreground">{t("noActivities")}</p>}
-      {months.map((m) => (
-      <section key={m.key} className="mt-8">
-      <h2 className="mb-3 border-b pb-2 text-xl font-semibold capitalize text-primary">{m.label}</h2>
-      <ul className="space-y-4">
-        {m.items.map((a) => {
+      <ul className="mt-6 space-y-4">
+        {upcoming.map((a) => {
           const d = fmtDay(a.starts_at, lang);
           return (
             <li key={a.id} className="flex gap-4 rounded-2xl border bg-card p-4 shadow-card">
@@ -93,8 +82,6 @@ function Agenda() {
           );
         })}
       </ul>
-      </section>
-      ))}
     </div>
   );
 }
