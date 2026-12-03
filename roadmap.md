@@ -20,7 +20,8 @@
 # Expanded member and public experience
 - [x] Record the expanded brief and separate immediate scope from later media sharing.
 - [x] Order chosen: member features first, then host families, then carpooling.
-- [ ] Member information wall and monthly agenda with calendar integration and location links; clarify whether four appointments is a display preference or a hard limit before enforcing it.
+- [x] Monthly agenda grouped per month (no limit of 4).
+- [ ] Member information wall.
 - [x] Appointment checklists: what to bring and prepare (admin edits in agenda).
 - [ ] Preserve absence review and school-year contribution records; add contribution payments after payment setup is chosen.
 - [ ] Private member messaging, forum/helpdesk (carpools, host families, lost and found), and polls/surveys.
