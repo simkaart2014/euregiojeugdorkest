@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { MailX } from "lucide-react";
+import { MailX, Sparkles } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { draftAbsence } from "@/lib/absence-draft.functions";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useMember } from "@/hooks/use-member";
@@ -13,7 +15,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 export function AbsenceRequest({ activityId, title }: { activityId: string; title: string }) {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const draft = useServerFn(draftAbsence);
+  const [drafting, setDrafting] = useState(false);
+  const runDraft = async () => {
+    if (!reason.trim() || drafting) return;
+    setDrafting(true);
+    try {
+      const res = await draft({ data: { notes: reason, activity: title, lang } });
+      if (res.error || !res.text) toast.error(t("aiDraftError"));
+      else { setReason(res.text); toast.success(t("aiDraftDone")); }
+    } catch { toast.error(t("aiDraftError")); }
+    finally { setDrafting(false); }
+  };
   const { data: me } = useMember();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -64,11 +78,13 @@ export function AbsenceRequest({ activityId, title }: { activityId: string; titl
         <DialogHeader><DialogTitle>{t("unsubscribe")}</DialogTitle><DialogDescription>{title}</DialogDescription></DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-2"><Label htmlFor={`absence-${activityId}`}>{t("absenceReason")} · {t("required")}</Label>
-            <Textarea id={`absence-${activityId}`} required rows={4} value={reason} onChange={(e) => setReason(e.target.value)} disabled={saving} />
+            <Textarea id={`absence-${activityId}`} required rows={4} value={reason} onChange={(e) => setReason(e.target.value)} disabled={saving || drafting} />
+            <p className="text-xs text-muted-foreground">{t("aiDraftHelp")}</p>
+            <Button type="button" variant="secondary" size="sm" disabled={saving || drafting || !reason.trim()} onClick={runDraft}><Sparkles className="h-4 w-4" />{drafting ? t("aiDrafting") : t("aiDraft")}</Button>
           </div>
           <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant="outline" disabled={saving} onClick={() => setOpen(false)}>{t("cancel")}</Button>
-            <Button type="submit" disabled={saving || !reason.trim()}>{t("submitAbsence")}</Button>
+            <Button type="submit" disabled={saving || drafting || !reason.trim()}>{t("submitAbsence")}</Button>
           </div>
         </form>
       </DialogContent>
