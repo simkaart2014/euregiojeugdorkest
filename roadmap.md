@@ -26,6 +26,7 @@
 - [ ] Preserve absence review and school-year contribution records; add contribution payments after payment setup is chosen.
 - [ ] Private member messaging, forum/helpdesk (lost and found), and polls/surveys.
 - [x] Carpoolen per activiteit: rit zoeken of rit met vrije plaatsen aanbieden, eigen aanmelding beheren en manageroverzicht; volledige browserflow en regeltests gecontroleerd.
+- [ ] AI-bericht bij rit zoeken en rit aanbieden, daarna delen via e-mail of WhatsApp.
 - [x] Gastgezinnen registreren per activiteit met aantal personen en kinderen, plus manageroverzicht; volledige browserflow en regeltests gecontroleerd.
 - [ ] Push notifications for members and public subscribers — requires messaging connection setup.
 - [ ] Public concert calendar with ticket links, public news, team profiles, programmes/booklets, donations, and audio/video teasers.
