@@ -208,6 +208,58 @@ export type Database = {
         }
         Relationships: []
       }
+      carpool_posts: {
+        Row: {
+          activity_id: string
+          created_at: string
+          departure: string
+          id: string
+          kind: string
+          notes: string
+          seats: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          created_at?: string
+          departure: string
+          id?: string
+          kind: string
+          notes?: string
+          seats: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activity_id?: string
+          created_at?: string
+          departure?: string
+          id?: string
+          kind?: string
+          notes?: string
+          seats?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carpool_posts_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "carpool_posts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contributions: {
         Row: {
           id: string
@@ -234,6 +286,55 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "contributions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      host_family_registrations: {
+        Row: {
+          activity_id: string
+          children: number
+          created_at: string
+          id: string
+          notes: string
+          persons: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          children?: number
+          created_at?: string
+          id?: string
+          notes?: string
+          persons: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activity_id?: string
+          children?: number
+          created_at?: string
+          id?: string
+          notes?: string
+          persons?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "host_family_registrations_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "host_family_registrations_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"

@@ -1,0 +1,316 @@
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Baby, CarFront, House, Trash2, Users } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useMember } from "@/hooks/use-member";
+import { useT } from "@/lib/i18n";
+import { validCarpoolPost, validHostFamily } from "@/lib/logistics";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+type CarpoolKind = "request" | "offer";
+type CarpoolRow = {
+  id: string;
+  user_id: string;
+  kind: string;
+  seats: number;
+  departure: string;
+  notes: string;
+};
+type HostRow = {
+  id: string;
+  user_id: string;
+  persons: number;
+  children: number;
+  notes: string;
+};
+type MemberName = { id: string; name: string; email: string };
+
+export function ActivityLogistics({ activityId, title }: { activityId: string; title: string }) {
+  return (
+    <>
+      <Carpool activityId={activityId} title={title} />
+      <HostFamily activityId={activityId} title={title} />
+    </>
+  );
+}
+
+function useMemberNames(enabled: boolean) {
+  return useQuery({
+    queryKey: ["member-names"],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("member_names");
+      if (error) throw error;
+      return new Map((data as MemberName[]).map((member) => [member.id, member.name || member.email]));
+    },
+  });
+}
+
+function Carpool({ activityId, title }: { activityId: string; title: string }) {
+  const { tt, t } = useT();
+  const { data: me } = useMember();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<CarpoolKind>("request");
+  const [seats, setSeats] = useState(1);
+  const [departure, setDeparture] = useState("");
+  const [notes, setNotes] = useState("");
+  const [saving, setSaving] = useState(false);
+  const key = ["carpool-posts", activityId, me?.user?.id, me?.isAdmin];
+  const rowsQuery = useQuery({
+    queryKey: key,
+    enabled: !!me?.user,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("carpool_posts").select("*").eq("activity_id", activityId).order("created_at");
+      if (error) throw error;
+      return data as CarpoolRow[];
+    },
+  });
+  const namesQuery = useMemberNames(open && !!me?.isAdmin);
+  const rows = rowsQuery.data ?? [];
+  const own = rows.find((row) => row.user_id === me?.user?.id);
+  const valid = validCarpoolPost(seats, departure);
+
+  const openForm = () => {
+    setKind(own?.kind === "offer" ? "offer" : "request");
+    setSeats(own?.seats ?? 1);
+    setDeparture(own?.departure ?? "");
+    setNotes(own?.notes ?? "");
+    setOpen(true);
+  };
+  const refresh = async () => {
+    await qc.invalidateQueries({ queryKey: ["carpool-posts"] });
+    qc.invalidateQueries({ queryKey: ["notifications"] });
+  };
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!me?.user || !valid || saving) return;
+    setSaving(true);
+    const values = { kind, seats, departure: departure.trim(), notes: notes.trim(), updated_at: new Date().toISOString() };
+    try {
+      const result = own
+        ? await supabase.from("carpool_posts").update(values).eq("id", own.id)
+        : await supabase.from("carpool_posts").insert({ ...values, activity_id: activityId, user_id: me.user.id });
+      if (result.error) throw result.error;
+      await refresh();
+      setOpen(false);
+      toast.success(tt("Je carpoolaanmelding is opgeslagen.", "Your carpool registration has been saved."));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("loadError"));
+    } finally {
+      setSaving(false);
+        }
+  };
+  const remove = async (id: string) => {
+    if (!window.confirm(t("confirmDelete"))) return;
+    const { error } = await supabase.from("carpool_posts").delete().eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    await refresh();
+    if (id === own?.id) setOpen(false);
+  };
+
+  return (
+    <>
+      <Button type="button" size="sm" variant="outline" onClick={openForm}>
+        <CarFront className="h-4 w-4" />
+        {own ? tt("Carpool aangemeld", "Carpool registered") : "Carpool"}
+      </Button>
+      <Dialog open={open} onOpenChange={(next) => { if (!saving) setOpen(next); }}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Carpool</DialogTitle>
+            <DialogDescription>{title}</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={save} className="space-y-4">
+            <div className="grid grid-cols-2 gap-2">
+              <Button type="button" variant={kind === "request" ? "default" : "outline"} aria-pressed={kind === "request"} onClick={() => setKind("request")}>
+                {tt("Ik zoek een rit", "I need a ride")}
+              </Button>
+              <Button type="button" variant={kind === "offer" ? "default" : "outline"} aria-pressed={kind === "offer"} onClick={() => setKind("offer")}>
+                {tt("Ik bied een rit aan", "I offer a ride")}
+              </Button>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={`carpool-seats-${activityId}`}>{kind === "offer" ? tt("Aantal vrije plaatsen", "Available seats") : tt("Aantal personen", "Number of people")}</Label>
+              <Input id={`carpool-seats-${activityId}`} type="number" min={1} step={1} required value={seats} onChange={(event) => setSeats(event.target.valueAsNumber || 0)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={`carpool-departure-${activityId}`}>{tt("Vertrekplaats", "Departure place")} · {t("required")}</Label>
+              <Input id={`carpool-departure-${activityId}`} required value={departure} onChange={(event) => setDeparture(event.target.value)} placeholder={tt("Bijv. Maastricht", "E.g. Maastricht")} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={`carpool-notes-${activityId}`}>{t("noteOpt")}</Label>
+              <Textarea id={`carpool-notes-${activityId}`} rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={tt("Bijv. instrument, gewenste vertrektijd of onderweg ophalen", "E.g. instrument, preferred departure time or pickup on the way")} />
+            </div>
+            <div className="flex flex-wrap justify-between gap-2">
+              <div>{own && <Button type="button" variant="ghost" className="text-destructive" onClick={() => remove(own.id)}><Trash2 className="h-4 w-4" />{t("delete")}</Button>}</div>
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t("cancel")}</Button>
+                <Button type="submit" disabled={!valid || saving}>{t("save")}</Button>
+              </div>
+            </div>
+          </form>
+          {me?.isAdmin && (
+            <section className="space-y-3 border-t pt-4" aria-label={tt("Carpooloverzicht voor beheer", "Carpool overview for management")}>
+              <h3 className="font-semibold">{tt("Alle aanmeldingen", "All registrations")}</h3>
+              {rowsQuery.isError && <p className="text-sm text-destructive">{t("loadError")}</p>}
+              {rows.length === 0 && <p className="text-sm text-muted-foreground">{tt("Nog geen carpoolaanmeldingen.", "No carpool registrations yet.")}</p>}
+              <CarpoolGroup title={tt("Ritten gezocht", "Rides requested")} rows={rows.filter((row) => row.kind === "request")} names={namesQuery.data} onDelete={remove} />
+              <CarpoolGroup title={tt("Ritten aangeboden", "Rides offered")} rows={rows.filter((row) => row.kind === "offer")} names={namesQuery.data} onDelete={remove} />
+            </section>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function CarpoolGroup({ title, rows, names, onDelete }: { title: string; rows: CarpoolRow[]; names: Map<string, string> | undefined; onDelete: (id: string) => void }) {
+  const { tt } = useT();
+  if (rows.length === 0) return null;
+  return (
+    <div>
+      <h4 className="text-sm font-semibold">{title} · {rows.length}</h4>
+      <ul className="mt-2 space-y-2">
+        {rows.map((row) => (
+          <li key={row.id} className="flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-sm">
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">{names?.get(row.user_id) ?? tt("Lid", "Member")} · {row.seats} {row.kind === "offer" ? tt("vrije plaatsen", "seats") : tt("personen", "people")}</p>
+              <p>{tt("Vertrek", "Departure")}: {row.departure}</p>
+              {row.notes && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{row.notes}</p>}
+            </div>
+            <Button type="button" size="icon" variant="ghost" aria-label={tt("Aanmelding verwijderen", "Delete registration")} onClick={() => onDelete(row.id)}><Trash2 className="h-4 w-4" /></Button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function HostFamily({ activityId, title }: { activityId: string; title: string }) {
+  const { tt, t } = useT();
+  const { data: me } = useMember();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [persons, setPersons] = useState(1);
+  const [children, setChildren] = useState(0);
+  const [notes, setNotes] = useState("");
+  const [saving, setSaving] = useState(false);
+  const key = ["host-families", activityId, me?.user?.id, me?.isAdmin];
+  const rowsQuery = useQuery({
+    queryKey: key,
+    enabled: !!me?.user,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("host_family_registrations").select("*").eq("activity_id", activityId).order("created_at");
+      if (error) throw error;
+      return data as HostRow[];
+    },
+  });
+  const namesQuery = useMemberNames(open && !!me?.isAdmin);
+  const rows = rowsQuery.data ?? [];
+  const own = rows.find((row) => row.user_id === me?.user?.id);
+  const valid = validHostFamily(persons, children);
+
+  const openForm = () => {
+    setPersons(own?.persons ?? 1);
+    setChildren(own?.children ?? 0);
+    setNotes(own?.notes ?? "");
+    setOpen(true);
+  };
+  const refresh = async () => {
+    await qc.invalidateQueries({ queryKey: ["host-families"] });
+    qc.invalidateQueries({ queryKey: ["notifications"] });
+  };
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!me?.user || !valid || saving) return;
+    setSaving(true);
+    const values = { persons, children, notes: notes.trim(), updated_at: new Date().toISOString() };
+    try {
+      const result = own
+        ? await supabase.from("host_family_registrations").update(values).eq("id", own.id)
+        : await supabase.from("host_family_registrations").insert({ ...values, activity_id: activityId, user_id: me.user.id });
+      if (result.error) throw result.error;
+      await refresh();
+      setOpen(false);
+      toast.success(tt("Je gastgezin is geregistreerd.", "Your host family has been registered."));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("loadError"));
+    } finally {
+      setSaving(false);
+    }
+  };
+  const remove = async (id: string) => {
+    if (!window.confirm(t("confirmDelete"))) return;
+    const { error } = await supabase.from("host_family_registrations").delete().eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    await refresh();
+    if (id === own?.id) setOpen(false);
+  };
+
+  return (
+    <>
+      <Button type="button" size="sm" variant="outline" onClick={openForm}>
+        <House className="h-4 w-4" />
+        {own ? tt("Gastgezin aangemeld", "Host family registered") : tt("Gastgezin", "Host family")}
+      </Button>
+      <Dialog open={open} onOpenChange={(next) => { if (!saving) setOpen(next); }}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{tt("Gastgezin registreren", "Register a host family")}</DialogTitle>
+            <DialogDescription>{title}</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={save} className="space-y-4">
+            <p className="text-sm text-muted-foreground">{tt("Geef aan hoeveel gasten je kunt ontvangen. Het aantal kinderen is onderdeel van het totaal.", "Enter how many guests you can host. The number of children is included in the total.")}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label htmlFor={`host-persons-${activityId}`} className="flex items-center gap-1.5"><Users className="h-4 w-4" />{tt("Aantal gasten", "Number of guests")}</Label>
+                <Input id={`host-persons-${activityId}`} type="number" min={1} step={1} required value={persons} onChange={(event) => setPersons(event.target.valueAsNumber || 0)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor={`host-children-${activityId}`} className="flex items-center gap-1.5"><Baby className="h-4 w-4" />{tt("Daarvan kinderen", "Of whom children")}</Label>
+                <Input id={`host-children-${activityId}`} type="number" min={0} max={persons} step={1} required value={children} onChange={(event) => setChildren(event.target.valueAsNumber || 0)} />
+              </div>
+            </div>
+            {!valid && <p className="text-sm text-destructive">{tt("Vul minimaal één gast in; het aantal kinderen mag niet hoger zijn dan het totaal.", "Enter at least one guest; the number of children cannot exceed the total.")}</p>}
+            <div className="space-y-2">
+              <Label htmlFor={`host-notes-${activityId}`}>{t("noteOpt")}</Label>
+              <Textarea id={`host-notes-${activityId}`} rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={tt("Bijv. dieet, huisdieren of bijzonderheden over de slaapplek", "E.g. diet, pets or details about the sleeping place")} />
+            </div>
+            <div className="flex flex-wrap justify-between gap-2">
+              <div>{own && <Button type="button" variant="ghost" className="text-destructive" onClick={() => remove(own.id)}><Trash2 className="h-4 w-4" />{t("delete")}</Button>}</div>
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t("cancel")}</Button>
+                <Button type="submit" disabled={!valid || saving}>{t("save")}</Button>
+              </div>
+            </div>
+          </form>
+          {me?.isAdmin && (
+            <section className="border-t pt-4" aria-label={tt("Gastgezinoverzicht voor beheer", "Host family overview for management")}>
+              <h3 className="font-semibold">{tt("Alle gastgezinnen", "All host families")} · {rows.length}</h3>
+              {rowsQuery.isError && <p className="mt-2 text-sm text-destructive">{t("loadError")}</p>}
+              {rows.length === 0 && <p className="mt-2 text-sm text-muted-foreground">{tt("Nog geen gastgezinnen aangemeld.", "No host families registered yet.")}</p>}
+              <ul className="mt-2 space-y-2">
+                {rows.map((row) => (
+                  <li key={row.id} className="flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-sm">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{namesQuery.data?.get(row.user_id) ?? tt("Lid", "Member")}</p>
+                      <p>{row.persons} {tt("gasten", "guests")} · {row.children} {tt("kinderen", "children")}</p>
+                      {row.notes && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{row.notes}</p>}
+                    </div>
+                    <Button type="button" size="icon" variant="ghost" aria-label={tt("Gastgezin verwijderen", "Delete host family")} onClick={() => remove(row.id)}><Trash2 className="h-4 w-4" /></Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

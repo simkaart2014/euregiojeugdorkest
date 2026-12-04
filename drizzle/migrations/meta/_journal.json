@@ -71,6 +71,13 @@
       "when": 1796231114053,
       "tag": "0009_no_self_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796367024347,
+      "tag": "0010_add_carpooling_and_host_families",
+      "breakpoints": true
     }
   ]
 }

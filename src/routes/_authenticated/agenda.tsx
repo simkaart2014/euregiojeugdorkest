@@ -11,6 +11,7 @@ import { AbsenceRequest } from "@/components/AbsenceRequest";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { SyncCalendar } from "@/components/SyncCalendar";
 import { ActivityChecklist } from "@/components/ActivityChecklist";
+import { ActivityLogistics } from "@/components/ActivityLogistics";
 
 export const Route = createFileRoute("/_authenticated/agenda")({
   head: () => ({
@@ -87,7 +88,8 @@ function Agenda() {
                 <div className="flex flex-wrap gap-2">
                 <AddToCalendar event={a} />
                  <AbsenceRequest activityId={a.id} title={a.title} />
-                </div>
+                 <ActivityLogistics activityId={a.id} title={a.title} />
+                 </div>
               </div>
             </li>
           );

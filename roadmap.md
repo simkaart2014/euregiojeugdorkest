@@ -24,7 +24,9 @@
 - [ ] Member information wall.
 - [x] Appointment checklists: what to bring and prepare (admin edits in agenda).
 - [ ] Preserve absence review and school-year contribution records; add contribution payments after payment setup is chosen.
-- [ ] Private member messaging, forum/helpdesk (carpools, host families, lost and found), and polls/surveys.
+- [ ] Private member messaging, forum/helpdesk (lost and found), and polls/surveys.
+- [x] Carpoolen per activiteit: rit zoeken of rit met vrije plaatsen aanbieden, eigen aanmelding beheren en manageroverzicht; volledige browserflow en regeltests gecontroleerd.
+- [x] Gastgezinnen registreren per activiteit met aantal personen en kinderen, plus manageroverzicht; volledige browserflow en regeltests gecontroleerd.
 - [ ] Push notifications for members and public subscribers — requires messaging connection setup.
 - [ ] Public concert calendar with ticket links, public news, team profiles, programmes/booklets, donations, and audio/video teasers.
 - [ ] Public content, ticket links, team details, programmes, teasers, and donation/payment setup — waiting for approved content and service setup.
