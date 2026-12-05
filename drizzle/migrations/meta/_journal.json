@@ -78,6 +78,13 @@
       "when": 1796367024347,
       "tag": "0010_add_carpooling_and_host_families",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796475142629,
+      "tag": "0011_require_membership_for_absence_reads",
+      "breakpoints": true
     }
   ]
 }
