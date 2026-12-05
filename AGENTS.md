@@ -16,6 +16,6 @@
 - UI strings live in `src/lib/i18n.tsx` (nl/en). Why: bilingual site from one dictionary.
 - Logo override is a data URL in `site_settings` (key `logo`); public storage buckets are blocked in this workspace. Why: admin can replace the logo without a bucket.
 - Calendar sync = per-member secret token (`calendar_tokens`) feeding `/api/public/calendar/<token>.ics`, re-checking `is_member` on each fetch. Why: subscription apps can't sign in.
-- Absence request and review controls share validation helpers; database RLS and triggers enforce writes, while completed decisions are updated only from pending. Why: keep member and manager states consistent and preserve decision history.
+- Absence request and review controls share validation helpers; database RLS requires current membership for owner reads, preserves admin history access, and triggers enforce writes with decisions updated only from pending. Why: revoked members lose read access while decision history stays intact.
 - AI text drafting runs only in server functions (`src/lib/*.functions.ts`) via `@lovable.dev/ai-gateway` behind `requireSupabaseAuth`; the member reviews the draft before submitting. Why: keep prompts/keys server-side and the member in control.
 - Carpool email links use the shared validated link helper and a user-entered recipient; no recipient is stored or guessed, preventing accidental addressing and mail-header injection.
