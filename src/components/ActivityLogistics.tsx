@@ -1,9 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Baby, CarFront, House, Mail, MessageCircle, Sparkles, Trash2, Users } from "lucide-react";
+import { Baby, CarFront, House, Mail, MessageCircle, FilePenLine, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
-import { useServerFn } from "@tanstack/react-start";
-import { draftCarpoolMessage } from "@/lib/carpool-draft.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useMember } from "@/hooks/use-member";
 import { useT } from "@/lib/i18n";
@@ -54,10 +52,9 @@ function useMemberNames(enabled: boolean) {
 }
 
 function Carpool({ activityId, title }: { activityId: string; title: string }) {
-  const { tt, t, lang } = useT();
+  const { tt, t } = useT();
   const { data: me } = useMember();
   const qc = useQueryClient();
-  const draftCarpool = useServerFn(draftCarpoolMessage);
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<CarpoolKind>("request");
   const [seats, setSeats] = useState(1);
@@ -66,7 +63,6 @@ function Carpool({ activityId, title }: { activityId: string; title: string }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [recipient, setRecipient] = useState("");
-  const [drafting, setDrafting] = useState(false);
   const key = ["carpool-posts", activityId, me?.user?.id, me?.isAdmin];
   const rowsQuery = useQuery({
     queryKey: key,
@@ -91,21 +87,12 @@ function Carpool({ activityId, title }: { activityId: string; title: string }) {
     setRecipient("");
     setOpen(true);
   };
-  const draftMessage = async () => {
-    if (!valid || drafting) return;
-    setDrafting(true);
-    try {
-      const result = await draftCarpool({ data: { kind, activity: title, seats, departure: departure.trim(), notes: notes.trim(), lang } });
-      if (result.error || !result.text) {
-        toast.error(tt("Het bericht opstellen is niet gelukt. Probeer het opnieuw.", "The message could not be drafted. Please try again."));
-      } else {
-        setMessage(result.text);
-      }
-    } catch {
-      toast.error(tt("Het bericht opstellen is niet gelukt. Probeer het opnieuw.", "The message could not be drafted. Please try again."));
-    } finally {
-      setDrafting(false);
-    }
+  const fillMessage = () => {
+    if (!valid) return;
+    const values: Record<string, string> = { activity: title, seats: String(seats), departure: departure.trim(), notes: notes.trim() };
+    setMessage(t(kind === "offer" ? "carpoolOfferTemplate" : "carpoolRequestTemplate")
+      .replace(/\{(activity|seats|departure|notes)\}/g, (_, key: string) => values[key] ?? "")
+      .replace(/\n{3,}/g, "\n\n"));
   };
   const refresh = async () => {
     await qc.invalidateQueries({ queryKey: ["carpool-posts"] });
@@ -173,18 +160,15 @@ function Carpool({ activityId, title }: { activityId: string; title: string }) {
               <Label htmlFor={`carpool-notes-${activityId}`}>{t("noteOpt")}</Label>
               <Textarea id={`carpool-notes-${activityId}`} rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={tt("Bijv. instrument, gewenste vertrektijd of onderweg ophalen", "E.g. instrument, preferred departure time or pickup on the way")} />
             </div>
-            <section className="space-y-3 rounded-xl bg-muted/50 p-3" aria-label={tt("Carpoolbericht delen", "Share carpool message")}>
-              <div>
-                <h3 className="text-sm font-semibold">{tt("Bericht met AI opstellen", "Draft a message with AI")}</h3>
-                <p className="mt-1 text-xs text-muted-foreground">{tt("AI gebruikt je keuze en gegevens. Controleer en pas het bericht aan voordat je het deelt.", "AI uses your choice and details. Check and edit the message before sharing it.")}</p>
-              </div>
-              <Button type="button" size="sm" variant="secondary" disabled={!valid || drafting} onClick={draftMessage}>
-                <Sparkles className="h-4 w-4" />{drafting ? tt("Bericht opstellen…", "Drafting message…") : tt("Bericht opstellen met AI", "Draft message with AI")}
+            <section className="space-y-3 border-t pt-3" aria-label={t("carpoolShare")}>
+              <h3 className="text-sm font-semibold">{t("carpoolShare")}</h3>
+              <Button type="button" size="sm" variant="secondary" disabled={!valid} onClick={fillMessage}>
+                <FilePenLine className="h-4 w-4" />{t("carpoolFillMessage")}
               </Button>
               {message && (
                 <div className="space-y-3">
                   <div className="space-y-2">
-                    <Label htmlFor={`carpool-message-${activityId}`}>{tt("Jouw bericht", "Your message")}</Label>
+                    <Label htmlFor={`carpool-message-${activityId}`}>{t("carpoolMessage")}</Label>
                     <Textarea id={`carpool-message-${activityId}`} rows={6} value={message} onChange={(event) => setMessage(event.target.value)} />
                   </div>
                   <div className="space-y-2">
@@ -199,9 +183,13 @@ function Carpool({ activityId, title }: { activityId: string; title: string }) {
                     ) : (
                       <Button type="button" size="sm" variant="outline" disabled><Mail className="h-4 w-4" />{t("carpoolEmail")}</Button>
                     )}
-                    <Button type="button" size="sm" variant="outline" asChild disabled={!message.trim()}>
-                      <a href={whatsappHref} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" />{tt("Deel via WhatsApp", "Share via WhatsApp")}</a>
-                    </Button>
+                    {message.trim() ? (
+                      <Button type="button" size="sm" variant="outline" asChild>
+                        <a href={whatsappHref} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" />{t("carpoolWhatsapp")}</a>
+                      </Button>
+                    ) : (
+                      <Button type="button" size="sm" variant="outline" disabled><MessageCircle className="h-4 w-4" />{t("carpoolWhatsapp")}</Button>
+                    )}
                   </div>
                   <p className="text-xs text-muted-foreground">{t("carpoolShareHelp")}</p>
                 </div>

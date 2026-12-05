@@ -19,3 +19,4 @@
 - Absence request and review controls share validation helpers; database RLS requires current membership for owner reads, preserves admin history access, and triggers enforce writes with decisions updated only from pending. Why: revoked members lose read access while decision history stays intact.
 - AI text drafting runs only in server functions (`src/lib/*.functions.ts`) via `@lovable.dev/ai-gateway` behind `requireSupabaseAuth`; the member reviews the draft before submitting. Why: keep prompts/keys server-side and the member in control.
 - Carpool email links use the shared validated link helper and a user-entered recipient; no recipient is stored or guessed, preventing accidental addressing and mail-header injection.
+- Carpool message templates are filled locally from the translation dictionary and remain editable; this avoids server requests and paid generation when preparing a share.
