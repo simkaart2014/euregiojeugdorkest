@@ -85,6 +85,13 @@
       "when": 1796475142629,
       "tag": "0011_require_membership_for_absence_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796479725158,
+      "tag": "0012_require_membership_logistics_reads_and_random_tokens",
+      "breakpoints": true
     }
   ]
 }
