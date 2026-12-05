@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { validCarpoolPost, validHostFamily } from "./logistics";
+import { carpoolEmailHref, validCarpoolPost, validHostFamily } from "./logistics";
+
+describe("carpool email recipient", () => {
+  it("addresses the chosen fellow traveller, never a default manager", () => {
+    const href = carpoolEmailHref("  medereiziger@example.com  ", "Concert & repetitie", "Hoi! Ik rijd mee.");
+    expect(href).toBe("mailto:medereiziger%40example.com?subject=Carpool%3A%20Concert%20%26%20repetitie&body=Hoi!%20Ik%20rijd%20mee.");
+    expect(carpoolEmailHref("", "Concert", "Hoi")).toBeNull();
+  });
+
+  it("does not open an email with an invalid address or empty message", () => {
+    expect(carpoolEmailHref("geen-adres", "Concert", "Hoi")).toBeNull();
+    expect(carpoolEmailHref("medereiziger@example.com?bcc=other@example.com", "Concert", "Hoi")).toBeNull();
+    expect(carpoolEmailHref("medereiziger@example.com", "Concert", "  ")).toBeNull();
+  });
+});
 
 describe("carpool registration", () => {
   it("requires at least one person and a departure place", () => {

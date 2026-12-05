@@ -22,7 +22,7 @@ export const draftCarpoolMessage = createServerFn({ method: "POST" })
       const stream = await streamResponse({
         model: "openai/gpt-6.1-sol",
         instructions:
-          `You help a member of the Euregio Youth Orchestra write a carpool message to the orchestra manager. ` +
+          `You help a member of the Euregio Youth Orchestra write a carpool message to a fellow traveller (the person they will ride with), not to the orchestra manager. ` +
           `Write in ${language}. Output only a complete, warm and concise message with a greeting and a simple closing, without a subject line. ` +
           `Clearly state whether the member seeks or offers a ride, and include the activity, number of people or available seats, and departure place. ` +
           `Include the supplied notes when relevant. Never invent names, times, phone numbers, arrangements or other facts.`,

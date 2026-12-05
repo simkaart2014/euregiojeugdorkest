@@ -27,6 +27,7 @@
 - [ ] Private member messaging, forum/helpdesk (lost and found), and polls/surveys.
 - [x] Carpoolen per activiteit: rit zoeken of rit met vrije plaatsen aanbieden, eigen aanmelding beheren en manageroverzicht; volledige browserflow en regeltests gecontroleerd.
 - [ ] AI-bericht bij rit zoeken en rit aanbieden, daarna delen via e-mail of WhatsApp.
+- [x] Carpool-e-mail naar een zelf ingevulde medereiziger in plaats van standaard de orkestmanager; ontvanger en bericht worden gecontroleerd.
 - [x] Gastgezinnen registreren per activiteit met aantal personen en kinderen, plus manageroverzicht; volledige browserflow en regeltests gecontroleerd.
 - [ ] Push notifications for members and public subscribers — requires messaging connection setup.
 - [ ] Public concert calendar with ticket links, public news, team profiles, programmes/booklets, donations, and audio/video teasers.

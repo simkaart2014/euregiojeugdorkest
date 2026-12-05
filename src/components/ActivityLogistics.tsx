@@ -7,7 +7,7 @@ import { draftCarpoolMessage } from "@/lib/carpool-draft.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useMember } from "@/hooks/use-member";
 import { useT } from "@/lib/i18n";
-import { validCarpoolPost, validHostFamily } from "@/lib/logistics";
+import { carpoolEmailHref, validCarpoolPost, validHostFamily } from "@/lib/logistics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -65,6 +65,7 @@ function Carpool({ activityId, title }: { activityId: string; title: string }) {
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [recipient, setRecipient] = useState("");
   const [drafting, setDrafting] = useState(false);
   const key = ["carpool-posts", activityId, me?.user?.id, me?.isAdmin];
   const rowsQuery = useQuery({
@@ -87,6 +88,7 @@ function Carpool({ activityId, title }: { activityId: string; title: string }) {
     setDeparture(own?.departure ?? "");
     setNotes(own?.notes ?? "");
     setMessage("");
+    setRecipient("");
     setOpen(true);
   };
   const draftMessage = async () => {
@@ -135,7 +137,7 @@ function Carpool({ activityId, title }: { activityId: string; title: string }) {
     await refresh();
     if (id === own?.id) setOpen(false);
   };
-  const emailHref = `mailto:orkestmanager@euregiojeugdorkest.com?subject=${encodeURIComponent(`Carpool: ${title}`)}&body=${encodeURIComponent(message)}`;
+  const emailHref = carpoolEmailHref(recipient, title, message);
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(message)}`;
 
   return (
@@ -185,15 +187,23 @@ function Carpool({ activityId, title }: { activityId: string; title: string }) {
                     <Label htmlFor={`carpool-message-${activityId}`}>{tt("Jouw bericht", "Your message")}</Label>
                     <Textarea id={`carpool-message-${activityId}`} rows={6} value={message} onChange={(event) => setMessage(event.target.value)} />
                   </div>
+                  <div className="space-y-2">
+                    <Label htmlFor={`carpool-recipient-${activityId}`}>{t("carpoolRecipient")}</Label>
+                    <Input id={`carpool-recipient-${activityId}`} type="email" value={recipient} onChange={(event) => setRecipient(event.target.value)} autoComplete="off" />
+                  </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button type="button" size="sm" variant="outline" asChild disabled={!message.trim()}>
-                      <a href={emailHref}><Mail className="h-4 w-4" />{tt("Verstuur met e-mail", "Send with email")}</a>
-                    </Button>
+                    {emailHref ? (
+                      <Button type="button" size="sm" variant="outline" asChild>
+                        <a href={emailHref}><Mail className="h-4 w-4" />{t("carpoolEmail")}</a>
+                      </Button>
+                    ) : (
+                      <Button type="button" size="sm" variant="outline" disabled><Mail className="h-4 w-4" />{t("carpoolEmail")}</Button>
+                    )}
                     <Button type="button" size="sm" variant="outline" asChild disabled={!message.trim()}>
                       <a href={whatsappHref} target="_blank" rel="noreferrer"><MessageCircle className="h-4 w-4" />{tt("Deel via WhatsApp", "Share via WhatsApp")}</a>
                     </Button>
                   </div>
-                  <p className="text-xs text-muted-foreground">{tt("E-mail gaat naar de orkestmanager. Bij WhatsApp kies je zelf de ontvanger of groep.", "Email goes to the orchestra manager. In WhatsApp, you choose the recipient or group.")}</p>
+                  <p className="text-xs text-muted-foreground">{t("carpoolShareHelp")}</p>
                 </div>
               )}
             </section>
