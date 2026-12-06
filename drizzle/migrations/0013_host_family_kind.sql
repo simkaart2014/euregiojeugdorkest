@@ -1,0 +1,2 @@
+ALTER TABLE public.host_family_registrations ADD COLUMN kind text NOT NULL DEFAULT 'offer';
+ALTER TABLE public.host_family_registrations ADD CONSTRAINT host_family_registrations_kind_check CHECK (kind IN ('offer','request'));

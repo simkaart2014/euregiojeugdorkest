@@ -299,6 +299,7 @@ export type Database = {
           children: number
           created_at: string
           id: string
+          kind: string
           notes: string
           persons: number
           updated_at: string
@@ -310,6 +311,7 @@ export type Database = {
           children?: number
           created_at?: string
           id?: string
+          kind?: string
           notes?: string
           persons: number
           updated_at?: string
@@ -320,6 +322,7 @@ export type Database = {
           children?: number
           created_at?: string
           id?: string
+          kind?: string
           notes?: string
           persons?: number
           updated_at?: string

@@ -27,6 +27,7 @@ type HostRow = {
   persons: number;
   children: number;
   notes: string;
+  kind: "offer" | "request";
 };
 type MemberName = { id: string; name: string; email: string };
 
@@ -248,6 +249,7 @@ function HostFamily({ activityId, title }: { activityId: string; title: string }
   const [persons, setPersons] = useState(1);
   const [children, setChildren] = useState(0);
   const [notes, setNotes] = useState("");
+  const [kind, setKind] = useState<"offer" | "request">("offer");
   const [saving, setSaving] = useState(false);
   const key = ["host-families", activityId, me?.user?.id, me?.isAdmin];
   const rowsQuery = useQuery({
@@ -268,6 +270,7 @@ function HostFamily({ activityId, title }: { activityId: string; title: string }
     setPersons(own?.persons ?? 1);
     setChildren(own?.children ?? 0);
     setNotes(own?.notes ?? "");
+    setKind(own?.kind ?? "offer");
     setOpen(true);
   };
   const refresh = async () => {
@@ -278,7 +281,7 @@ function HostFamily({ activityId, title }: { activityId: string; title: string }
     event.preventDefault();
     if (!me?.user || !valid || saving) return;
     setSaving(true);
-    const values = { persons, children, notes: notes.trim(), updated_at: new Date().toISOString() };
+    const values = { kind, persons, children, notes: notes.trim(), updated_at: new Date().toISOString() };
     try {
       const result = own
         ? await supabase.from("host_family_registrations").update(values).eq("id", own.id)
@@ -286,7 +289,7 @@ function HostFamily({ activityId, title }: { activityId: string; title: string }
       if (result.error) throw result.error;
       await refresh();
       setOpen(false);
-      toast.success(tt("Je gastgezin is geregistreerd.", "Your host family has been registered."));
+      toast.success(kind === "offer" ? tt("Je gastgezin is geregistreerd.", "Your host family has been registered.") : tt("Je verzoek voor een gastgezin is geregistreerd.", "Your host family request has been registered."));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("loadError"));
     } finally {
@@ -305,19 +308,23 @@ function HostFamily({ activityId, title }: { activityId: string; title: string }
     <>
       <Button type="button" size="sm" variant="outline" onClick={openForm}>
         <House className="h-4 w-4" />
-        {own ? tt("Gastgezin aangemeld", "Host family registered") : tt("Gastgezin", "Host family")}
+        {own ? (own.kind === "request" ? tt("Gastgezin gezocht", "Host family requested") : tt("Gastgezin aangemeld", "Host family registered")) : tt("Gastgezin", "Host family")}
       </Button>
       <Dialog open={open} onOpenChange={(next) => { if (!saving) setOpen(next); }}>
         <DialogContent className="max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{tt("Gastgezin registreren", "Register a host family")}</DialogTitle>
+            <DialogTitle>{tt("Gastgezin", "Host family")}</DialogTitle>
             <DialogDescription>{title}</DialogDescription>
           </DialogHeader>
           <form onSubmit={save} className="space-y-4">
-            <p className="text-sm text-muted-foreground">{tt("Geef aan hoeveel gasten je kunt ontvangen. Het aantal kinderen is onderdeel van het totaal.", "Enter how many guests you can host. The number of children is included in the total.")}</p>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label={tt("Soort aanmelding", "Registration type")}>
+              <Button type="button" variant={kind === "offer" ? "default" : "outline"} aria-pressed={kind === "offer"} onClick={() => setKind("offer")}>{tt("Ik bied een plaats aan", "I offer a place")}</Button>
+              <Button type="button" variant={kind === "request" ? "default" : "outline"} aria-pressed={kind === "request"} onClick={() => setKind("request")}>{tt("Ik zoek een plaats", "I need a place")}</Button>
+            </div>
+            <p className="text-sm text-muted-foreground">{kind === "offer" ? tt("Geef aan hoeveel gasten je kunt ontvangen. Het aantal kinderen is onderdeel van het totaal.", "Enter how many guests you can host. The number of children is included in the total.") : tt("Geef aan voor hoeveel personen je een plaats zoekt. Het aantal kinderen is onderdeel van het totaal.", "Enter how many people need a place. The number of children is included in the total.")}</p>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label htmlFor={`host-persons-${activityId}`} className="flex items-center gap-1.5"><Users className="h-4 w-4" />{tt("Aantal gasten", "Number of guests")}</Label>
+                <Label htmlFor={`host-persons-${activityId}`} className="flex items-center gap-1.5"><Users className="h-4 w-4" />{kind === "offer" ? tt("Aantal gasten", "Number of guests") : tt("Aantal personen", "Number of people")}</Label>
                 <Input id={`host-persons-${activityId}`} type="number" min={1} step={1} required value={persons} onChange={(event) => setPersons(event.target.valueAsNumber || 0)} />
               </div>
               <div className="space-y-2">
@@ -340,21 +347,24 @@ function HostFamily({ activityId, title }: { activityId: string; title: string }
           </form>
           {me?.isAdmin && (
             <section className="border-t pt-4" aria-label={tt("Gastgezinoverzicht voor beheer", "Host family overview for management")}>
-              <h3 className="font-semibold">{tt("Alle gastgezinnen", "All host families")} · {rows.length}</h3>
               {rowsQuery.isError && <p className="mt-2 text-sm text-destructive">{t("loadError")}</p>}
-              {rows.length === 0 && <p className="mt-2 text-sm text-muted-foreground">{tt("Nog geen gastgezinnen aangemeld.", "No host families registered yet.")}</p>}
+              {(["offer", "request"] as const).map((k) => { const list = rows.filter((row) => (row.kind ?? "offer") === k); return (
+              <div key={k} className="mt-3">
+              <h3 className="font-semibold">{k === "offer" ? tt("Aangeboden plaatsen", "Offered places") : tt("Gezochte plaatsen", "Requested places")} · {list.length}</h3>
+              {list.length === 0 && <p className="mt-2 text-sm text-muted-foreground">{tt("Nog niets aangemeld.", "Nothing registered yet.")}</p>}
               <ul className="mt-2 space-y-2">
-                {rows.map((row) => (
+                {list.map((row) => (
                   <li key={row.id} className="flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-sm">
                     <div className="min-w-0 flex-1">
                       <p className="font-medium">{namesQuery.data?.get(row.user_id) ?? tt("Lid", "Member")}</p>
-                      <p>{row.persons} {tt("gasten", "guests")} · {row.children} {tt("kinderen", "children")}</p>
+                      <p>{row.persons} {row.kind === "request" ? tt("personen", "people") : tt("gasten", "guests")} · {row.children} {tt("kinderen", "children")}</p>
                       {row.notes && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{row.notes}</p>}
                     </div>
                     <Button type="button" size="icon" variant="ghost" aria-label={tt("Gastgezin verwijderen", "Delete host family")} onClick={() => remove(row.id)}><Trash2 className="h-4 w-4" /></Button>
                   </li>
                 ))}
               </ul>
+              </div>); })}
             </section>
           )}
         </DialogContent>
