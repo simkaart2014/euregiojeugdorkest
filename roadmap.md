@@ -30,6 +30,7 @@
 - [x] Carpool-e-mail naar een zelf ingevulde medereiziger in plaats van standaard de orkestmanager; ontvanger en bericht worden gecontroleerd.
 - [x] Gastgezinnen registreren per activiteit met aantal personen en kinderen, plus manageroverzicht; volledige browserflow en regeltests gecontroleerd.
 - [x] Gastgezin: plaats aanbieden of plaats zoeken, apart in manageroverzicht.
+- [ ] Gedeeld overzicht van auto's en gastgezinnen voor alle leden met naam, telefoonnummer, woonplaats en e-mailadres; leden regelen zelf, zonder toewijzing door de manager.
 - [ ] Push notifications for members and public subscribers — requires messaging connection setup.
 - [ ] Public concert calendar with ticket links, public news, team profiles, programmes/booklets, donations, and audio/video teasers.
 - [ ] Public content, ticket links, team details, programmes, teasers, and donation/payment setup — waiting for approved content and service setup.

@@ -20,3 +20,4 @@
 - AI text drafting runs only in server functions (`src/lib/*.functions.ts`) via `@lovable.dev/ai-gateway` behind `requireSupabaseAuth`; the member reviews the draft before submitting. Why: keep prompts/keys server-side and the member in control.
 - Carpool email links use the shared validated link helper and a user-entered recipient; no recipient is stored or guessed, preventing accidental addressing and mail-header injection.
 - Carpool message templates are filled locally from the translation dictionary and remain editable; this avoids server requests and paid generation when preparing a share.
+- Logistics overviews expose only name, phone, city and email for participants in the selected activity to current members; members coordinate directly without manager assignments.

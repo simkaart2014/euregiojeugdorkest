@@ -29,7 +29,7 @@ type HostRow = {
   notes: string;
   kind: "offer" | "request";
 };
-type MemberName = { id: string; name: string; email: string };
+type MemberContact = { id: string; name: string; email: string | null; phone: string | null; city: string | null };
 
 export function ActivityLogistics({ activityId, title }: { activityId: string; title: string }) {
   return (
@@ -40,16 +40,28 @@ export function ActivityLogistics({ activityId, title }: { activityId: string; t
   );
 }
 
-function useMemberNames(enabled: boolean) {
+function useLogisticsContacts(activityId: string, enabled: boolean) {
   return useQuery({
-    queryKey: ["member-names"],
+    queryKey: ["logistics-contacts", activityId],
     enabled,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("member_names");
+      const { data, error } = await supabase.rpc("logistics_contacts", { _activity_id: activityId });
       if (error) throw error;
-      return new Map((data as MemberName[]).map((member) => [member.id, member.name || member.email]));
+      return new Map((data as MemberContact[]).map((member) => [member.id, member]));
     },
   });
+}
+
+function ContactDetails({ contact }: { contact: MemberContact | undefined }) {
+  const { tt, t } = useT();
+  if (!contact) return <p className="mt-1 text-muted-foreground">{t("loadError")}</p>;
+  return (
+    <div className="mt-2 space-y-1 break-words text-muted-foreground">
+      <p>{t("phone")}: {contact.phone ? <a className="underline" href={`tel:${contact.phone}`}>{contact.phone}</a> : t("logisticsNoContact")}</p>
+      <p>{tt("Woonplaats", "Town or city")}: {contact.city || t("logisticsNoContact")}</p>
+      <p>{t("email")}: {contact.email ? <a className="underline" href={`mailto:${contact.email}`}>{contact.email}</a> : t("logisticsNoContact")}</p>
+    </div>
+  );
 }
 
 function Carpool({ activityId, title }: { activityId: string; title: string }) {
@@ -74,7 +86,7 @@ function Carpool({ activityId, title }: { activityId: string; title: string }) {
       return data as CarpoolRow[];
     },
   });
-  const namesQuery = useMemberNames(open && !!me?.isAdmin);
+  const contactsQuery = useLogisticsContacts(activityId, open && !!(me?.isMember || me?.isAdmin));
   const rows = rowsQuery.data ?? [];
   const own = rows.find((row) => row.user_id === me?.user?.id);
   const valid = validCarpoolPost(seats, departure);
@@ -204,13 +216,14 @@ function Carpool({ activityId, title }: { activityId: string; title: string }) {
               </div>
             </div>
           </form>
-          {me?.isAdmin && (
-            <section className="space-y-3 border-t pt-4" aria-label={tt("Carpooloverzicht voor beheer", "Carpool overview for management")}>
-              <h3 className="font-semibold">{tt("Alle aanmeldingen", "All registrations")}</h3>
-              {rowsQuery.isError && <p className="text-sm text-destructive">{t("loadError")}</p>}
+          {(me?.isMember || me?.isAdmin) && (
+            <section className="space-y-3 border-t pt-4" aria-label={tt("Carpooloverzicht voor leden", "Carpool overview for members")}>
+              <h3 className="font-semibold">{tt("Alle auto's en carpoolaanvragen", "All cars and carpool requests")}</h3>
+              <p className="text-xs text-muted-foreground">{t("logisticsPrivacy")}</p>
+              {(rowsQuery.isError || contactsQuery.isError) && <p className="text-sm text-destructive">{t("loadError")}</p>}
               {rows.length === 0 && <p className="text-sm text-muted-foreground">{tt("Nog geen carpoolaanmeldingen.", "No carpool registrations yet.")}</p>}
-              <CarpoolGroup title={tt("Ritten gezocht", "Rides requested")} rows={rows.filter((row) => row.kind === "request")} names={namesQuery.data} onDelete={remove} />
-              <CarpoolGroup title={tt("Ritten aangeboden", "Rides offered")} rows={rows.filter((row) => row.kind === "offer")} names={namesQuery.data} onDelete={remove} />
+              <CarpoolGroup title={tt("Ritten gezocht", "Rides requested")} rows={rows.filter((row) => row.kind === "request")} contacts={contactsQuery.data} canDelete={!!me.isAdmin} onDelete={remove} />
+              <CarpoolGroup title={tt("Ritten aangeboden", "Rides offered")} rows={rows.filter((row) => row.kind === "offer")} contacts={contactsQuery.data} canDelete={!!me.isAdmin} onDelete={remove} />
             </section>
           )}
         </DialogContent>
@@ -219,7 +232,7 @@ function Carpool({ activityId, title }: { activityId: string; title: string }) {
   );
 }
 
-function CarpoolGroup({ title, rows, names, onDelete }: { title: string; rows: CarpoolRow[]; names: Map<string, string> | undefined; onDelete: (id: string) => void }) {
+function CarpoolGroup({ title, rows, contacts, canDelete, onDelete }: { title: string; rows: CarpoolRow[]; contacts: Map<string, MemberContact> | undefined; canDelete: boolean; onDelete: (id: string) => void }) {
   const { tt } = useT();
   if (rows.length === 0) return null;
   return (
@@ -229,11 +242,12 @@ function CarpoolGroup({ title, rows, names, onDelete }: { title: string; rows: C
         {rows.map((row) => (
           <li key={row.id} className="flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-sm">
             <div className="min-w-0 flex-1">
-              <p className="font-medium">{names?.get(row.user_id) ?? tt("Lid", "Member")} · {row.seats} {row.kind === "offer" ? tt("vrije plaatsen", "seats") : tt("personen", "people")}</p>
+              <p className="font-medium">{contacts?.get(row.user_id)?.name ?? tt("Lid", "Member")} · {row.seats} {row.kind === "offer" ? tt("vrije plaatsen", "seats") : tt("personen", "people")}</p>
               <p>{tt("Vertrek", "Departure")}: {row.departure}</p>
               {row.notes && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{row.notes}</p>}
+              <ContactDetails contact={contacts?.get(row.user_id)} />
             </div>
-            <Button type="button" size="icon" variant="ghost" aria-label={tt("Aanmelding verwijderen", "Delete registration")} onClick={() => onDelete(row.id)}><Trash2 className="h-4 w-4" /></Button>
+            {canDelete && <Button type="button" size="icon" variant="ghost" aria-label={tt("Aanmelding verwijderen", "Delete registration")} onClick={() => onDelete(row.id)}><Trash2 className="h-4 w-4" /></Button>}
           </li>
         ))}
       </ul>
@@ -261,7 +275,7 @@ function HostFamily({ activityId, title }: { activityId: string; title: string }
       return data as HostRow[];
     },
   });
-  const namesQuery = useMemberNames(open && !!me?.isAdmin);
+  const contactsQuery = useLogisticsContacts(activityId, open && !!(me?.isMember || me?.isAdmin));
   const rows = rowsQuery.data ?? [];
   const own = rows.find((row) => row.user_id === me?.user?.id);
   const valid = validHostFamily(persons, children);
@@ -345,9 +359,11 @@ function HostFamily({ activityId, title }: { activityId: string; title: string }
               </div>
             </div>
           </form>
-          {me?.isAdmin && (
-            <section className="border-t pt-4" aria-label={tt("Gastgezinoverzicht voor beheer", "Host family overview for management")}>
-              {rowsQuery.isError && <p className="mt-2 text-sm text-destructive">{t("loadError")}</p>}
+          {(me?.isMember || me?.isAdmin) && (
+            <section className="border-t pt-4" aria-label={tt("Gastgezinoverzicht voor leden", "Host family overview for members")}>
+              <h3 className="mt-3 font-semibold">{tt("Alle gastgezinnen en verzoeken", "All host families and requests")}</h3>
+              <p className="mt-2 text-xs text-muted-foreground">{t("logisticsPrivacy")}</p>
+              {(rowsQuery.isError || contactsQuery.isError) && <p className="mt-2 text-sm text-destructive">{t("loadError")}</p>}
               {(["offer", "request"] as const).map((k) => { const list = rows.filter((row) => (row.kind ?? "offer") === k); return (
               <div key={k} className="mt-3">
               <h3 className="font-semibold">{k === "offer" ? tt("Aangeboden plaatsen", "Offered places") : tt("Gezochte plaatsen", "Requested places")} · {list.length}</h3>
@@ -356,11 +372,12 @@ function HostFamily({ activityId, title }: { activityId: string; title: string }
                 {list.map((row) => (
                   <li key={row.id} className="flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-sm">
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium">{namesQuery.data?.get(row.user_id) ?? tt("Lid", "Member")}</p>
+                      <p className="font-medium">{contactsQuery.data?.get(row.user_id)?.name ?? tt("Lid", "Member")}</p>
                       <p>{row.persons} {row.kind === "request" ? tt("personen", "people") : tt("gasten", "guests")} · {row.children} {tt("kinderen", "children")}</p>
                       {row.notes && <p className="mt-1 whitespace-pre-wrap text-muted-foreground">{row.notes}</p>}
+                      <ContactDetails contact={contactsQuery.data?.get(row.user_id)} />
                     </div>
-                    <Button type="button" size="icon" variant="ghost" aria-label={tt("Gastgezin verwijderen", "Delete host family")} onClick={() => remove(row.id)}><Trash2 className="h-4 w-4" /></Button>
+                    {(me.isAdmin || row.user_id === me.user?.id) && <Button type="button" size="icon" variant="ghost" aria-label={tt("Gastgezin verwijderen", "Delete host family")} onClick={() => remove(row.id)}><Trash2 className="h-4 w-4" /></Button>}
                   </li>
                 ))}
               </ul>

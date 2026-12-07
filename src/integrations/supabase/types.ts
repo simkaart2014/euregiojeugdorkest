@@ -674,6 +674,16 @@ export type Database = {
       }
       is_member: { Args: { _user_id: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      logistics_contacts: {
+        Args: { _activity_id: string }
+        Returns: {
+          city: string
+          email: string
+          id: string
+          name: string
+          phone: string
+        }[]
+      }
       member_names: {
         Args: Record<PropertyKey, never>
         Returns: {

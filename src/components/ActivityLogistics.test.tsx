@@ -3,9 +3,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ActivityLogistics } from "./ActivityLogistics";
 import { I18nProvider } from "@/lib/i18n";
 
-vi.mock("@/hooks/use-member", () => ({ useMember: () => ({ data: { user: { id: "member" }, isAdmin: false } }) }));
+vi.mock("@/hooks/use-member", () => ({ useMember: () => ({ data: { user: { id: "member" }, isAdmin: false, isMember: true } }) }));
 vi.mock("@tanstack/react-query", () => ({
-  useQuery: () => ({ data: [], isError: false }),
+  useQuery: (options: { queryKey: string[] }) => {
+    const data = options.queryKey[0] === "logistics-contacts"
+      ? new Map([["other", { id: "other", name: "Sam Jansen", email: "sam@example.com", phone: "+32 400 00 00 00", city: "Genk" }]])
+      : options.queryKey[0] === "carpool-posts"
+        ? [{ id: "ride", user_id: "other", kind: "offer", seats: 2, departure: "Genk", notes: "" }]
+        : options.queryKey[0] === "host-families"
+          ? [{ id: "host", user_id: "other", kind: "offer", persons: 3, children: 1, notes: "" }]
+          : [];
+    return { data, isError: false };
+  },
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
 
@@ -29,5 +38,22 @@ describe("carpool without AI", () => {
       expect(whatsapp).toContain("https://wa.me/?text=");
     }
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("shows fellow members' agreed contact details for a carpool", () => {
+    render(<I18nProvider><ActivityLogistics activityId="activity" title="Concert" /></I18nProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /^Carpool$/ }));
+    expect(screen.getByText("Sam Jansen · 2 vrije plaatsen")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "+32 400 00 00 00" }).getAttribute("href")).toBe("tel:+32 400 00 00 00");
+    expect(screen.getByText(/Woonplaats: Genk/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "sam@example.com" }).getAttribute("href")).toBe("mailto:sam@example.com");
+  });
+
+  it("shows the same contact details for a host family", () => {
+    render(<I18nProvider><ActivityLogistics activityId="activity" title="Concert" /></I18nProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /^Gastgezin$/ }));
+    expect(screen.getByText("Sam Jansen")).toBeTruthy();
+    expect(screen.getByText("3 gasten · 1 kinderen")).toBeTruthy();
+    expect(screen.getByText(/Woonplaats: Genk/)).toBeTruthy();
   });
 });
